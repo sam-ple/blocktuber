@@ -1,88 +1,148 @@
-# BlockTuber
 
-**Minecraft のスキン画像1枚から、配信画面で V のように動く全身キャラを表示するツール**です。
-OBS の「ブラウザ」ソースで配信画面に載せます。Windows 10 / 11 用です。
+# BlockTuber for macOS
 
-<p align="center"><img src="docs/images/demo.webp" alt="ゲーム画面の左側で、マウスの動きに合わせてキャラが顔を向けている様子" width="800"></p>
+An unofficial macOS port of BlockTuber for Apple Silicon Macs.
 
-**[⬇ ダウンロード（最新版）](../../releases/latest)**
+BlockTuber turns your Minecraft skin into an animated 3D
+avatar for OBS streaming, without requiring a webcam
+or microphone.
 
-> NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
-> BlockTuber は Minecraft の公式ツールではありません。Mojang・Microsoft とは関係ありません。
+## Development Status
 
-## できること
+This macOS port is currently under active development.
 
-- **マウス連動**：マウスを動かした方向にキャラが顔を向け、止まると正面に戻ります。メニュー画面などでカーソルが見えているときは、カーソルの方を向きます。
-- **自動**：マウスを使わず、ときどき見回すように動きます。マウス連動でも、マウスが3秒止まると自動の動きに切り替わり、動かすとすぐマウス連動に戻ります。
-- **まばたき**：設定画面の「まばたき」で、顔を拡大した図に眉毛と目のマスを塗ると、自動でまばたきします。間隔の目安と、閉じ方（眉毛が目の下まで下りる／上下から閉じる）を選べます。
-- **ふわふわ**：腕がふんわり揺れます。強さを変えたり、切ったりできます。
-- **寝落ちモード**：マウス連動のとき、しばらく（初期値は60秒）マウスを動かさないと、首がこくりこくりと揺れて眠ります。頭の上に「Zzz」が出て、まばたきの設定をしてあれば目を閉じます。マウスを動かすとハッと起きます。
-- 見た目の調整：位置・大きさ・向き・角度、腕の太さ（デフォルト／スリム）、2層目（帽子・上着）の表示と立体化、影の付け方など。設定は自動で保存されます。
-- 背景は透明なので、ゲーム画面の上にそのまま重ねられます。
+Basic functionality has been successfully tested on
+an Apple M1 Mac.
 
-口の動きはありません。
+## Features
 
-| 配信画面での表示 | 設定画面 |
+- Minecraft skin support
+- Mouse and trackpad tracking
+- Automatic idle animations
+- Automatic blinking
+- Gentle arm movement
+- Sleep mode
+- Customizable avatar appearance
+- Transparent background
+- OBS browser source integration
+
+## Supported Platforms
+
+| Platform | Status |
 | --- | --- |
-| <img src="docs/images/stream.jpg" alt="ゲーム画面の左側にキャラを重ねた配信画面" width="420"> | <img src="docs/images/settings.png" alt="プレビューと設定項目が並んだ設定画面" width="420"> |
+| Apple Silicon (ARM64) | Supported (experimental) |
+| Intel Mac | Not supported |
+| Windows | See the original project |
 
-## 安心して使っていただくために
+## Download
 
-- BlockTuber が読み取るのは **マウスの移動量と、カーソルが見えているときのカーソルの位置だけ** です。**キーボードの入力は読みません。**
-- 通信は **PC の中だけ**（`127.0.0.1`）で行います。インターネットには接続しません。他のサイトからの接続も受け付けません。
-- **動作確認は Minecraft Java 版でのみ行っています。** 他のゲームでも動くことはありますが、挙動が変わる可能性があります。
+Pre-release builds are available through GitHub Actions.
 
-## ダウンロードと起動
+https://github.com/sam-ple/blocktuber/actions
 
-1. [リリースページ](../../releases/latest) から **blocktuber.exe** をダウンロードし、好きなフォルダに置きます（インストールは不要です）。
-2. `blocktuber.exe` をダブルクリックで起動します。
-   - 「**Windows によって PC が保護されました**」と表示されたら、「**詳細情報**」→「**実行**」を押してください。署名（発行元の証明）のない個人製のアプリなので表示されます。
-3. ウィンドウが開き、設定画面が表示されます。「PNGファイルを選ぶ」からスキン画像（64×64 の PNG。旧形式の 64×32 や、高解像度の 128×128 も可）を読み込み、見た目や位置を調整してください。
-4. **このウィンドウを閉じると BlockTuber は終了します。** 配信中は開いたままにしてください（最小化は大丈夫です）。
+A standalone macOS application is planned for a future release.
 
-## OBS への設定
+## Getting Started
 
-1. **BlockTuber を OBS より先に起動してください。**
-2. OBS の「ソース」の「＋」→「**ブラウザ**」を選び、名前を付けて「OK」を押します。
-3. 次のように設定して「OK」を押します。
-   - URL：`http://127.0.0.1:39391/view`（設定画面の右上「OBS用URLをコピー」でコピーできます）
-   - 幅：`1920`、高さ：`1080`（配信の解像度に合わせてください）
-4. 設定画面の上部に「● OBSとつながっています」と出れば完了です。設定画面で変えた内容は、OBS にすぐ反映されます。
+1. Download the ARM64 build from GitHub Actions.
+2. Extract the downloaded ZIP file.
+3. Open Terminal in the extracted folder.
+4. Run the following commands:
 
-## 困ったとき
+```sh
+chmod +x blocktuber
+./blocktuber
+```
 
-| こんなとき | 試すこと |
-| --- | --- |
-| OBS にキャラが表示されない | BlockTuber を起動してから、OBS のブラウザソースを右クリック →「**更新**」を押してください（OBS を先に起動するとこうなります）。URL が `http://127.0.0.1:39391/view` になっているかも確認してください。 |
-| 「通信用のポートを開けませんでした」と出る | BlockTuber がすでに起動していないか、タスクマネージャーで確認してください。他のアプリが同じ番号（39391）を使っている可能性もあります。 |
-| 「すでに起動しています」と出る | BlockTuber は1つだけ起動できます。タスクバーにあるウィンドウを使ってください。 |
-| ウィンドウの中が真っ白・何も表示されない | ショートカットを作り、「プロパティ」→「リンク先」の最後に半角スペースと `--browser` を足して起動してください。小さなウィンドウ＋いつものブラウザで設定画面を開く方式になります。 |
-| マウスを動かしてもキャラが動かない | 設定画面の「モード」が「マウス連動」になっているか確認してください。 |
-| ウイルス対策ソフトに止められる | 署名のない個人製アプリのため、誤って検出されることがあります。心配な場合は使用を控えてください。 |
+5. The settings page will open in your default browser.
+6. Load your Minecraft skin and customize your avatar.
 
-WebView2（Windows に標準で入っている表示部品）が無い PC では、自動で「小さなウィンドウ＋いつものブラウザ」の方式で動きます。
+Keep BlockTuber running while streaming.
 
-## アンインストール
+Press Ctrl+C in Terminal to stop BlockTuber.
 
-インストールはしていないので、次の2つを削除すれば完全に消えます。
+## macOS Security
 
-1. `blocktuber.exe`
-2. 設定フォルダ `%AppData%\BlockTuber`（エクスプローラーのアドレス欄に `%AppData%` と入力して開き、その中の `BlockTuber` フォルダを削除）
+The current development builds are not notarized by Apple.
 
-## 作者・お問い合わせ
+If macOS blocks the application, verify that the file
+was obtained from a trusted build before allowing it
+to run through System Settings.
 
-- 作者：shin_rikeigakari
-- お問い合わせ：rikeigakari.shigoto@gmail.com
+### Input Monitoring
 
-不具合の報告や要望は、メールか GitHub の Issues でお願いします。
+BlockTuber requires Input Monitoring permission
+to track mouse and trackpad movement.
 
-## ライセンス
+1. Open System Settings.
+2. Go to Privacy & Security.
+3. Select Input Monitoring.
+4. Enable permission for Terminal or BlockTuber,
+   depending on how the application was launched.
+5. Restart Terminal and BlockTuber.
 
-[MIT ライセンス](LICENSE) です。
-exe に含まれる外部ライブラリ（go-webview2、go-winloader、Microsoft WebView2 SDK、Go）のライセンスは [helper/licenses.txt](helper/licenses.txt) にあります。設定画面の下の「ライセンス」からも見られます。
+If the avatar only performs idle animations,
+check the Input Monitoring permission.
 
-Minecraft は Mojang Synergies AB の商標です。
+## OBS Setup
 
-## 開発者向け
+1. Start BlockTuber.
+2. Open OBS Studio.
+3. Add a Browser source.
+4. Enter the following URL:
 
-ビルド方法などは [docs/DEVELOP.md](docs/DEVELOP.md) を見てください。
+```text
+http://127.0.0.1:39391/view
+```
+
+5. Set the width and height to match your stream resolution.
+6. Adjust the avatar using the BlockTuber settings page.
+
+## Privacy
+
+The macOS input implementation is designed to capture
+mouse movement rather than keyboard input.
+
+The avatar and settings interface use a local server
+on 127.0.0.1.
+
+## Roadmap
+
+- [x] Initial macOS port
+- [x] Apple Silicon build
+- [x] M1 Mac testing
+- [x] Mouse and trackpad tracking
+- [x] Minecraft gameplay testing
+- [x] OBS integration
+- [ ] Automatic permission checking
+- [ ] Automatic cursor visibility detection
+- [ ] Native macOS application
+- [ ] GitHub Releases distribution
+- [ ] Code signing and notarization evaluation
+
+## Credits
+
+Original BlockTuber developer: shin_rikeigakari
+
+Original repository:
+https://github.com/rikeigakaridev-crypto/blocktuber
+
+macOS port maintained by sam-ple.
+
+This is an independent, unofficial fork of BlockTuber.
+
+## License
+
+This project is licensed under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+
+Third-party license information is available in
+[helper/licenses.txt](helper/licenses.txt).
+
+## Disclaimer
+
+NOT AN OFFICIAL MINECRAFT PRODUCT.
+NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+
+Minecraft is a trademark of Mojang Synergies AB.
