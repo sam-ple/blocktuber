@@ -54,6 +54,14 @@ static void take(int32_t *x, int32_t *y) {
     pthread_mutex_unlock(&lock);
 }
 
+static int hasInputPermission(void) {
+    return CGPreflightListenEventAccess() ? 1 : 0;
+}
+
+static int requestInputPermission(void) {
+    return CGRequestListenEventAccess() ? 1 : 0;
+}
+
 static int setup(void) {
     CGEventMask mask =
         CGEventMaskBit(kCGEventMouseMoved) |
@@ -181,8 +189,33 @@ func main() {
 	)
 
 	flag.Parse()
-
-	if C.setup() == 0 {
+	
+	if C.hasInputPermission() == 0 {
+	    fmt.Println("Input Monitoring permission is required.")
+	
+	    C.requestInputPermission()
+	
+	    if C.hasInputPermission() == 0 {
+	        fmt.Fprintln(
+	            os.Stderr,
+	            "Please allow Input Monitoring in:",
+	        )
+	
+	        fmt.Fprintln(
+	            os.Stderr,
+	            "System Settings > Privacy & Security > Input Monitoring",
+	        )
+	
+	        fmt.Fprintln(
+	            os.Stderr,
+	            "Restart BlockTuber after granting permission.",
+	        )
+	
+	        os.Exit(1)
+	    }
+	}
+	
+	if C.setup() == 0 {	
 		fmt.Fprintln(
 			os.Stderr,
 			"マウス入力を開始できません。",
