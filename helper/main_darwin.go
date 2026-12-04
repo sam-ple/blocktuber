@@ -1,0 +1,273 @@
+//go:build darwin && cgo
+
+package main
+
+/*
+#cgo LDFLAGS: -framework ApplicationServices -framework CoreFoundation
+
+#include <ApplicationServices/ApplicationServices.h>
+#include <pthread.h>
+#include <stdint.h>
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static int64_t dx, dy;
+static CFMachPortRef tap;
+
+static CGEventRef callback(
+    CGEventTapProxy proxy,
+    CGEventType type,
+    CGEventRef event,
+    void *info
+) {
+    if (type == kCGEventTapDisabledByTimeout ||
+        type == kCGEventTapDisabledByUserInput) {
+        if (tap) {
+            CGEventTapEnable(tap, true);
+        }
+        return event;
+    }
+
+    pthread_mutex_lock(&lock);
+
+    dx += CGEventGetIntegerValueField(
+        event, kCGMouseEventDeltaX
+    );
+
+    dy += CGEventGetIntegerValueField(
+        event, kCGMouseEventDeltaY
+    );
+
+    pthread_mutex_unlock(&lock);
+
+    return event;
+}
+
+static void take(int32_t *x, int32_t *y) {
+    pthread_mutex_lock(&lock);
+
+    *x = (int32_t)dx;
+    *y = (int32_t)dy;
+
+    dx = 0;
+    dy = 0;
+
+    pthread_mutex_unlock(&lock);
+}
+
+static int hasInputPermission(void) {
+    return CGPreflightListenEventAccess() ? 1 : 0;
+}
+
+static int requestInputPermission(void) {
+    return CGRequestListenEventAccess() ? 1 : 0;
+}
+
+static int setup(void) {
+    CGEventMask mask =
+        CGEventMaskBit(kCGEventMouseMoved) |
+        CGEventMaskBit(kCGEventLeftMouseDragged) |
+        CGEventMaskBit(kCGEventRightMouseDragged) |
+        CGEventMaskBit(kCGEventOtherMouseDragged);
+
+    tap = CGEventTapCreate(
+        kCGSessionEventTap,
+        kCGHeadInsertEventTap,
+        kCGEventTapOptionListenOnly,
+        mask,
+        callback,
+        NULL
+    );
+
+    if (!tap) {
+        return 0;
+    }
+
+    CFRunLoopSourceRef source =
+        CFMachPortCreateRunLoopSource(
+            kCFAllocatorDefault,
+            tap,
+            0
+        );
+
+    if (!source) {
+        CFRelease(tap);
+        tap = NULL;
+        return 0;
+    }
+
+    CFRunLoopAddSource(
+        CFRunLoopGetCurrent(),
+        source,
+        kCFRunLoopCommonModes
+    );
+
+    CFRelease(source);
+
+    CGEventTapEnable(tap, true);
+
+    return 1;
+}
+
+static void position(double *x, double *y) {
+    *x = *y = 0.5;
+
+    CGEventRef event = CGEventCreate(NULL);
+
+    if (!event) {
+        return;
+    }
+
+    CGPoint p = CGEventGetLocation(event);
+    CFRelease(event);
+
+    CGRect bounds =
+        CGDisplayBounds(CGMainDisplayID());
+
+    if (bounds.size.width > 0 &&
+        bounds.size.height > 0) {
+
+        *x = (p.x - bounds.origin.x)
+            / bounds.size.width;
+
+        *y = (p.y - bounds.origin.y)
+            / bounds.size.height;
+    }
+}
+*/
+import "C"
+
+import (
+	"flag"
+	"fmt"
+	"math"
+	"os"
+	"os/exec"
+	"os/signal"
+	"runtime"
+	"syscall"
+)
+
+type macInput struct {
+	cursorMode bool
+}
+
+func (m *macInput) takeDelta() (int32, int32) {
+	var x, y C.int32_t
+
+	C.take(&x, &y)
+
+	return int32(x), int32(y)
+}
+
+func (m *macInput) cursor() (bool, float64, float64) {
+	if !m.cursorMode {
+		return false, 0.5, 0.5
+	}
+
+	var x, y C.double
+
+	C.position(&x, &y)
+
+	return true,
+		math.Max(0, math.Min(1, float64(x))),
+		math.Max(0, math.Min(1, float64(y)))
+}
+
+func main() {
+	runtime.LockOSThread()
+
+	cursor := flag.Bool(
+		"cursor",
+		false,
+		"Track visible cursor on main display",
+	)
+
+	noOpen := flag.Bool(
+		"no-open",
+		false,
+		"Do not open settings browser",
+	)
+
+	flag.Parse()
+	
+	if C.hasInputPermission() == 0 {
+	    fmt.Println("Input Monitoring permission is required.")
+	
+	    C.requestInputPermission()
+	
+	    if C.hasInputPermission() == 0 {
+	        fmt.Fprintln(
+	            os.Stderr,
+	            "Please allow Input Monitoring in:",
+	        )
+	
+	        fmt.Fprintln(
+	            os.Stderr,
+	            "System Settings > Privacy & Security > Input Monitoring",
+	        )
+	
+	        fmt.Fprintln(
+	            os.Stderr,
+	            "Restart BlockTuber after granting permission.",
+	        )
+	
+	        os.Exit(1)
+	    }
+	}
+	
+	if C.setup() == 0 {	
+		fmt.Fprintln(
+			os.Stderr,
+			"マウス入力を開始できません。",
+		)
+
+		fmt.Fprintln(
+			os.Stderr,
+			"システム設定 > プライバシーとセキュリティ > 入力監視で実行元を許可してください。",
+		)
+
+		os.Exit(1)
+	}
+
+	s := newStore()
+	h := newHub(s)
+
+	if err := startServer(h); err != nil {
+		fmt.Fprintln(os.Stderr, "listen:", err)
+		os.Exit(1)
+	}
+
+	fmt.Println("BlockTuber for macOS")
+	fmt.Println("設定:", baseURL)
+	fmt.Println("OBS:", baseURL+"/view")
+	fmt.Println("終了: Control+C")
+
+	sig := make(chan os.Signal, 1)
+
+	signal.Notify(
+		sig,
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+
+	go func() {
+		<-sig
+		s.flush()
+		os.Exit(0)
+	}()
+
+	if !*noOpen {
+		if err := exec.Command(
+			"open",
+			baseURL,
+		).Start(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}
+
+	go pump(h, &macInput{
+		cursorMode: *cursor,
+	})
+
+	C.CFRunLoopRun()
+}

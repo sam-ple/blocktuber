@@ -1,0 +1,58 @@
+name: build-macos
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches:
+  #     - macos
+  #   paths:
+  #     - 'helper/**'
+  #     - '.github/workflows/build-macos.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64]
+        # arch: [arm64, amd64]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache-dependency-path: helper/go.sum
+
+      - name: Build
+        working-directory: helper
+        env:
+          GOOS: darwin
+          GOARCH: ${{ matrix.arch }}
+          CGO_ENABLED: "1"
+        run: |
+          go vet ./...
+          go build -trimpath -ldflags "-s -w" \
+            -o ../dist/blocktuber .
+
+      - name: Checksum
+        working-directory: dist
+        run: |
+          shasum -a 256 blocktuber > SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocktuber-macos-${{ matrix.arch }}
+          path: |
+            dist/blocktuber
+            dist/SHA256SUMS.txt
