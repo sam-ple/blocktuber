@@ -1,4 +1,3 @@
-
 # BlockTuber for macOS
 
 An unofficial macOS port of BlockTuber for Apple Silicon Macs.
@@ -14,6 +13,10 @@ This macOS port is currently under active development.
 Basic functionality has been successfully tested on
 an Apple M1 Mac.
 
+The goal of this project is to bring the original BlockTuber
+experience to macOS while keeping changes to the upstream
+code as minimal as possible.
+
 ## Features
 
 - Minecraft skin support
@@ -25,6 +28,8 @@ an Apple M1 Mac.
 - Customizable avatar appearance
 - Transparent background
 - OBS browser source integration
+
+New upstream features will be evaluated for macOS compatibility.
 
 ## Supported Platforms
 
@@ -114,9 +119,11 @@ on 127.0.0.1.
 - [x] Mouse and trackpad tracking
 - [x] Minecraft gameplay testing
 - [x] OBS integration
-- [ ] Automatic permission checking
-- [ ] Automatic cursor visibility detection
+- [x] Automatic permission checking (implemented, testing pending)
+- [ ] Upstream mouse click animation support
 - [ ] Native macOS application
+- [ ] Embedded settings window
+- [ ] Upstream feature compatibility
 - [ ] GitHub Releases distribution
 - [ ] Code signing and notarization evaluation
 
@@ -145,4 +152,4 @@ Third-party license information is available in
 NOT AN OFFICIAL MINECRAFT PRODUCT.
 NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
-Minecraft is a trademark of Mojang Synergies AB.
+Minecraft is a trademark
