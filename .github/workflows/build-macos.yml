@@ -1,3 +1,4 @@
+
 name: build-macos
 
 on:
@@ -45,14 +46,63 @@ jobs:
           go build -trimpath -ldflags "-s -w" \
             -o ../dist/blocktuber .
 
+      - name: Create macOS application
+        run: |
+          APP="dist/BlockTuber.app"
+
+          mkdir -p "$APP/Contents/MacOS"
+          mkdir -p "$APP/Contents/Resources"
+
+          cp helper/macos/Info.plist "$APP/Contents/Info.plist"
+          cp dist/blocktuber "$APP/Contents/MacOS/blocktuber"
+
+          chmod +x "$APP/Contents/MacOS/blocktuber"
+
+          plutil -lint "$APP/Contents/Info.plist"
+
+      - name: Create application icon
+        run: |
+          ICONSET="dist/BlockTuber.iconset"
+
+          mkdir -p "$ICONSET"
+
+          for SIZE in 16 32 128 256 512; do
+            sips -z "$SIZE" "$SIZE" helper/icon.png \
+              --out "$ICONSET/icon_${SIZE}x${SIZE}.png"
+
+            DOUBLE=$((SIZE * 2))
+
+            sips -z "$DOUBLE" "$DOUBLE" helper/icon.png \
+              --out "$ICONSET/icon_${SIZE}x${SIZE}@2x.png"
+          done
+
+          iconutil -c icns "$ICONSET" \
+            -o dist/BlockTuber.app/Contents/Resources/BlockTuber.icns
+
+      - name: Sign application locally
+        run: |
+          codesign --force --sign - dist/BlockTuber.app
+          codesign --verify --strict dist/BlockTuber.app
+
+      - name: Package application
+        working-directory: dist
+        run: |
+          ditto -c -k --keepParent \
+            BlockTuber.app \
+            BlockTuber-macos-${{ matrix.arch }}.zip
+
       - name: Checksum
         working-directory: dist
         run: |
-          shasum -a 256 blocktuber > SHA256SUMS.txt
+          shasum -a 256 \
+            blocktuber \
+            BlockTuber-macos-${{ matrix.arch }}.zip \
+            > SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: blocktuber-macos-${{ matrix.arch }}
           path: |
             dist/blocktuber
+            dist/BlockTuber-macos-${{ matrix.arch }}.zip
             dist/SHA256SUMS.txt
