@@ -12,6 +12,7 @@ package main
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static int64_t dx, dy;
 static CFMachPortRef tap;
+extern void macCountClicks(uint16_t flags);
 
 static CGEventRef callback(
     CGEventTapProxy proxy,
@@ -28,6 +29,27 @@ static CGEventRef callback(
     }
 
     pthread_mutex_lock(&lock);
+
+    switch (type) {
+        case kCGEventLeftMouseDown:
+            macCountClicks(0x0001);
+            return event;
+
+        case kCGEventLeftMouseUp:
+            macCountClicks(0x0002);
+            return event;
+
+        case kCGEventRightMouseDown:
+            macCountClicks(0x0004);
+            return event;
+
+        case kCGEventRightMouseUp:
+            macCountClicks(0x0008);
+            return event;
+
+        default:
+            break;
+    }
 
     dx += CGEventGetIntegerValueField(
         event, kCGMouseEventDeltaX
@@ -67,9 +89,13 @@ static int setup(void) {
         CGEventMaskBit(kCGEventMouseMoved) |
         CGEventMaskBit(kCGEventLeftMouseDragged) |
         CGEventMaskBit(kCGEventRightMouseDragged) |
-        CGEventMaskBit(kCGEventOtherMouseDragged);
+        CGEventMaskBit(kCGEventOtherMouseDragged) |
+        CGEventMaskBit(kCGEventLeftMouseDown) |
+        CGEventMaskBit(kCGEventLeftMouseUp) |
+        CGEventMaskBit(kCGEventRightMouseDown) |
+        CGEventMaskBit(kCGEventRightMouseUp);
 
-    tap = CGEventTapCreate(
+	tap = CGEventTapCreate(
         kCGSessionEventTap,
         kCGHeadInsertEventTap,
         kCGEventTapOptionListenOnly,
