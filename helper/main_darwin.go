@@ -28,8 +28,6 @@ static CGEventRef callback(
         return event;
     }
 
-    pthread_mutex_lock(&lock);
-
     switch (type) {
         case kCGEventLeftMouseDown:
             macCountClicks(0x0001);
@@ -50,6 +48,8 @@ static CGEventRef callback(
         default:
             break;
     }
+
+    pthread_mutex_lock(&lock);
 
     dx += CGEventGetIntegerValueField(
         event, kCGMouseEventDeltaX
