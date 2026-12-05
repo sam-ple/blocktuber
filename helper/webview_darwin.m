@@ -9,6 +9,27 @@
 
 @implementation BlockTuberDelegate
 
+- (BOOL)applicationShouldHandleReopen:
+    (NSApplication *)sender
+    hasVisibleWindows:(BOOL)flag {
+
+    for (NSWindow *window in [sender windows]) {
+        if ([window isMiniaturized]) {
+            [window deminiaturize:nil];
+        }
+
+        if ([[window contentView] isKindOfClass:
+            [WKWebView class]]) {
+            [window makeKeyAndOrderFront:nil];
+            break;
+        }
+    }
+
+    [sender activateIgnoringOtherApps:YES];
+
+    return NO;
+}
+
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:
     (NSApplication *)sender {
     return YES;
@@ -16,6 +37,7 @@
 
 - (NSApplicationTerminateReply)applicationShouldTerminate:
     (NSApplication *)sender {
+
     [NSApp stop:nil];
 
     NSEvent *event = [NSEvent
@@ -37,11 +59,39 @@
 
 @end
 
+void showAlert(const char *title, const char *message) {
+    @autoreleasepool {
+        NSApplication *app =
+            [NSApplication sharedApplication];
+
+        [app setActivationPolicy:
+            NSApplicationActivationPolicyRegular];
+
+        [app activateIgnoringOtherApps:YES];
+
+        NSAlert *alert = [[NSAlert alloc] init];
+
+        [alert setAlertStyle:NSAlertStyleWarning];
+
+        [alert setMessageText:
+            [NSString stringWithUTF8String:title]];
+
+        [alert setInformativeText:
+            [NSString stringWithUTF8String:message]];
+
+        [alert addButtonWithTitle:@"OK"];
+
+        [alert runModal];
+    }
+}
+
 void runWebView(const char *url) {
     @autoreleasepool {
-        NSApplication *app = [NSApplication sharedApplication];
+        NSApplication *app =
+            [NSApplication sharedApplication];
 
-        [app setActivationPolicy:NSApplicationActivationPolicyRegular];
+        [app setActivationPolicy:
+            NSApplicationActivationPolicyRegular];
 
         BlockTuberDelegate *delegate =
             [[BlockTuberDelegate alloc] init];
