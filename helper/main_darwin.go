@@ -291,4 +291,6 @@ func main() {
 		openWebView(baseURL)
 	}
 
+	s.flush()
+
 }
