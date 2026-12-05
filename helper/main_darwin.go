@@ -1,3 +1,4 @@
+
 //go:build darwin && cgo
 
 package main
@@ -95,7 +96,7 @@ static int setup(void) {
         CGEventMaskBit(kCGEventRightMouseDown) |
         CGEventMaskBit(kCGEventRightMouseUp);
 
-	tap = CGEventTapCreate(
+    tap = CGEventTapCreate(
         kCGSessionEventTap,
         kCGHeadInsertEventTap,
         kCGEventTapOptionListenOnly,
@@ -134,6 +135,7 @@ static int setup(void) {
     return 1;
 }
 
+// Recover mouse button releases that may have been missed.
 static uint32_t checkMouseButtons(uint32_t mask) {
     if ((mask & 1) &&
         !CGEventSourceButtonState(
@@ -248,7 +250,6 @@ func main() {
 	)
 
 	flag.Parse()
-	
 
 	if C.hasInputPermission() == 0 {
 		fmt.Println("Input Monitoring permission is required.")
@@ -270,7 +271,6 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	
 
 	if C.setup() == 0 {
 		message := "マウス入力を開始できませんでした。\n\nシステム設定 > プライバシーとセキュリティ > 入力監視でBlockTuberが許可されているか確認してください。"
@@ -287,10 +287,8 @@ func main() {
 		os.Exit(1)
 	}
 
-
 	s := newStore()
 	h := newHub(s)
-
 
 	if err := startServer(h); err != nil {
 		message := "BlockTuberのサーバーを起動できませんでした。\n\nすでにBlockTuberが起動しているか、ポート39391が使用されている可能性があります。\n\n" + err.Error()
@@ -306,7 +304,6 @@ func main() {
 
 		os.Exit(1)
 	}
-
 
 	fmt.Println("BlockTuber for macOS")
 	fmt.Println("設定:", baseURL)
@@ -338,5 +335,4 @@ func main() {
 	}
 
 	s.flush()
-
 }
