@@ -134,6 +134,26 @@ static int setup(void) {
     return 1;
 }
 
+static uint32_t checkMouseButtons(uint32_t mask) {
+    if ((mask & 1) &&
+        !CGEventSourceButtonState(
+            kCGEventSourceStateCombinedSessionState,
+            kCGMouseButtonLeft
+        )) {
+        mask &= ~1u;
+    }
+
+    if ((mask & 2) &&
+        !CGEventSourceButtonState(
+            kCGEventSourceStateCombinedSessionState,
+            kCGMouseButtonRight
+        )) {
+        mask &= ~2u;
+    }
+
+    return mask;
+}
+
 // Detect whether the mouse cursor is currently visible.
 // Apple has deprecated this API without a replacement.
 static int cursorVisible(void) {
@@ -202,6 +222,14 @@ func (m *macInput) cursor() (bool, float64, float64) {
 	return true,
 		math.Max(0, math.Min(1, float64(x))),
 		math.Max(0, math.Min(1, float64(y)))
+}
+
+func init() {
+	stillHeld = func(mask uint32) uint32 {
+		return uint32(
+			C.checkMouseButtons(C.uint32_t(mask)),
+		)
+	}
 }
 
 func main() {
