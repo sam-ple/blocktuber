@@ -1,0 +1,65 @@
+
+//go:build darwin && cgo
+
+#import <Cocoa/Cocoa.h>
+#import <WebKit/WebKit.h>
+
+void runWebView(const char *url) {
+    @autoreleasepool {
+        NSApplication *app = [NSApplication sharedApplication];
+
+        [app setActivationPolicy:NSApplicationActivationPolicyRegular];
+
+        NSRect frame = NSMakeRect(0, 0, 1100, 800);
+
+        NSWindow *window = [[NSWindow alloc]
+            initWithContentRect:frame
+            styleMask:
+                NSWindowStyleMaskTitled |
+                NSWindowStyleMaskClosable |
+                NSWindowStyleMaskMiniaturizable |
+                NSWindowStyleMaskResizable
+            backing:NSBackingStoreBuffered
+            defer:NO
+        ];
+
+        [window setTitle:@"BlockTuber"];
+        [window setReleasedWhenClosed:NO];
+        [window setMinSize:NSMakeSize(640, 480)];
+
+        WKWebViewConfiguration *config =
+            [[WKWebViewConfiguration alloc] init];
+
+        WKWebView *webView = [[WKWebView alloc]
+            initWithFrame:frame
+            configuration:config
+        ];
+
+        [webView setAutoresizingMask:
+            NSViewWidthSizable |
+            NSViewHeightSizable
+        ];
+
+        [window setContentView:webView];
+
+        NSString *address =
+            [NSString stringWithUTF8String:url];
+
+        NSURL *target =
+            [NSURL URLWithString:address];
+
+        if (target) {
+            [webView loadRequest:
+                [NSURLRequest requestWithURL:target]
+            ];
+        }
+
+        [window center];
+        [window makeKeyAndOrderFront:nil];
+
+        [app finishLaunching];
+        [app activateIgnoringOtherApps:YES];
+
+        [app run];
+    }
+}
