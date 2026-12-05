@@ -4,6 +4,21 @@
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 
+@interface BlockTuberWindow : NSWindow
+@end
+
+@implementation BlockTuberWindow
+
+- (void)noResponderFor:(SEL)eventSelector {
+    if (eventSelector == @selector(keyDown:)) {
+        return;
+    }
+
+    [super noResponderFor:eventSelector];
+}
+
+@end
+
 @interface BlockTuberDelegate : NSObject <NSApplicationDelegate>
 @end
 
@@ -100,7 +115,7 @@ void runWebView(const char *url) {
 
         NSRect frame = NSMakeRect(0, 0, 1100, 800);
 
-        NSWindow *window = [[NSWindow alloc]
+        NSWindow *window = [[BlockTuberWindow alloc]
             initWithContentRect:frame
             styleMask:
                 NSWindowStyleMaskTitled |
