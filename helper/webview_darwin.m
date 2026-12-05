@@ -4,11 +4,49 @@
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 
+@interface BlockTuberDelegate : NSObject <NSApplicationDelegate>
+@end
+
+@implementation BlockTuberDelegate
+
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:
+    (NSApplication *)sender {
+    return YES;
+}
+
+- (NSApplicationTerminateReply)applicationShouldTerminate:
+    (NSApplication *)sender {
+    [NSApp stop:nil];
+
+    NSEvent *event = [NSEvent
+        otherEventWithType:NSEventTypeApplicationDefined
+        location:NSZeroPoint
+        modifierFlags:0
+        timestamp:0
+        windowNumber:0
+        context:nil
+        subtype:0
+        data1:0
+        data2:0
+    ];
+
+    [NSApp postEvent:event atStart:YES];
+
+    return NSTerminateCancel;
+}
+
+@end
+
 void runWebView(const char *url) {
     @autoreleasepool {
         NSApplication *app = [NSApplication sharedApplication];
 
         [app setActivationPolicy:NSApplicationActivationPolicyRegular];
+
+        BlockTuberDelegate *delegate =
+            [[BlockTuberDelegate alloc] init];
+
+        [app setDelegate:delegate];
 
         NSRect frame = NSMakeRect(0, 0, 1100, 800);
 
@@ -61,5 +99,7 @@ void runWebView(const char *url) {
         [app activateIgnoringOtherApps:YES];
 
         [app run];
+
+        [app setDelegate:nil];
     }
 }
