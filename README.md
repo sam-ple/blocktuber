@@ -1,10 +1,12 @@
+
 # BlockTuber for macOS
 
 An unofficial macOS port of BlockTuber for Apple Silicon Macs.
 
 BlockTuber turns your Minecraft skin into an animated 3D
-avatar for OBS streaming, without requiring a webcam
-or microphone.
+avatar for OBS streaming.
+
+**No webcam. No microphone. No Minecraft installation required.**
 
 ## Development Status
 
@@ -24,12 +26,20 @@ code as minimal as possible.
 - Automatic idle animations
 - Automatic blinking
 - Gentle arm movement
+- Mouse click arm animations
+- Selectable left or right arm for click animations
 - Sleep mode
 - Customizable avatar appearance
+- Automatic settings saving
 - Transparent background
 - OBS browser source integration
+- Native macOS application
+- Embedded settings window powered by WKWebView
 
-New upstream features will be evaluated for macOS compatibility.
+Mouse click animations are disabled by default
+and can be enabled in the settings.
+
+New upstream features are evaluated for macOS compatibility.
 
 ## Supported Platforms
 
@@ -41,34 +51,45 @@ New upstream features will be evaluated for macOS compatibility.
 
 ## Download
 
-Pre-release builds are available through GitHub Actions.
+Development builds are available through GitHub Actions.
 
 https://github.com/sam-ple/blocktuber/actions
 
-A standalone macOS application is planned for a future release.
+A GitHub account is required to download Actions artifacts.
+
+Public releases through GitHub Releases are planned.
 
 ## Getting Started
 
-1. Download the ARM64 build from GitHub Actions.
+1. Download the ARM64 artifact from GitHub Actions.
 2. Extract the downloaded ZIP file.
-3. Open Terminal in the extracted folder.
-4. Run the following commands:
+3. Extract `BlockTuber-macos-arm64.zip`.
+4. Open `BlockTuber.app`.
+5. Allow Input Monitoring permission if required.
+6. Load your Minecraft skin and customize your avatar.
+
+Keep BlockTuber running while streaming.
+
+Close the settings window to exit BlockTuber.
+
+No external browser is required for the settings interface.
+
+### Terminal Mode
+
+A standalone executable is also included in development
+builds for testing and troubleshooting.
 
 ```sh
 chmod +x blocktuber
 ./blocktuber
 ```
 
-5. The settings page will open in your default browser.
-6. Load your Minecraft skin and customize your avatar.
-
-Keep BlockTuber running while streaming.
-
 Press Ctrl+C in Terminal to stop BlockTuber.
 
 ## macOS Security
 
-The current development builds are not notarized by Apple.
+The current development builds use ad-hoc code signing
+and are not notarized by Apple.
 
 If macOS blocks the application, verify that the file
 was obtained from a trusted build before allowing it
@@ -77,17 +98,22 @@ to run through System Settings.
 ### Input Monitoring
 
 BlockTuber requires Input Monitoring permission
-to track mouse and trackpad movement.
+to track mouse and trackpad input.
 
 1. Open System Settings.
 2. Go to Privacy & Security.
 3. Select Input Monitoring.
-4. Enable permission for Terminal or BlockTuber,
-   depending on how the application was launched.
-5. Restart Terminal and BlockTuber.
+4. Enable permission for BlockTuber.
+5. Restart BlockTuber.
 
-If the avatar only performs idle animations,
-check the Input Monitoring permission.
+When launching the standalone executable from Terminal,
+permission for Terminal may also be required.
+
+After updating BlockTuber, macOS may require the application
+to be registered again in Input Monitoring.
+
+If necessary, remove the previous BlockTuber entry,
+add the new application, and restart BlockTuber.
 
 ## OBS Setup
 
@@ -101,12 +127,25 @@ http://127.0.0.1:39391/view
 ```
 
 5. Set the width and height to match your stream resolution.
-6. Adjust the avatar using the BlockTuber settings page.
+6. Adjust the avatar using the BlockTuber settings window.
+
+## Troubleshooting
+
+| Problem | Solution |
+| --- | --- |
+| BlockTuber does not open | Check macOS Security and Input Monitoring permissions. |
+| Avatar does not respond to mouse movement | Check Input Monitoring permission and the selected animation mode. |
+| BlockTuber stops opening after an update | Remove and re-register BlockTuber in Input Monitoring. |
+| OBS does not display the avatar | Start BlockTuber and refresh the OBS Browser source. Check the source URL. |
+| Server cannot start | Check whether BlockTuber is already running or port 39391 is in use. |
 
 ## Privacy
 
-The macOS input implementation is designed to capture
-mouse movement rather than keyboard input.
+The current macOS input implementation captures
+mouse movement and mouse button events.
+
+Keyboard tracking is not currently implemented
+in the macOS version.
 
 The avatar and settings interface use a local server
 on 127.0.0.1.
@@ -119,10 +158,16 @@ on 127.0.0.1.
 - [x] Mouse and trackpad tracking
 - [x] Minecraft gameplay testing
 - [x] OBS integration
-- [x] Automatic permission checking (implemented, testing pending)
-- [ ] Upstream mouse click animation support
-- [ ] Native macOS application
-- [ ] Embedded settings window
+- [x] Automatic permission checking
+- [x] Upstream mouse click animation support
+- [x] Native macOS application
+- [x] Embedded settings window
+- [x] Application termination and settings saving
+- [ ] Native startup warning dialog testing
+- [ ] Single-instance behavior testing
+- [ ] Automatic cursor visibility detection
+- [ ] Mouse button release recovery
+- [ ] Optional keyboard tracking
 - [ ] Upstream feature compatibility
 - [ ] GitHub Releases distribution
 - [ ] Code signing and notarization evaluation
@@ -152,4 +197,4 @@ Third-party license information is available in
 NOT AN OFFICIAL MINECRAFT PRODUCT.
 NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
-Minecraft is a trademark
+Minecraft is a trademark of Microsoft.
