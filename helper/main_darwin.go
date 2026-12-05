@@ -167,7 +167,6 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"os/exec"
 	"os/signal"
 	"runtime"
 	"syscall"
@@ -211,7 +210,7 @@ func main() {
 	noOpen := flag.Bool(
 		"no-open",
 		false,
-		"Do not open settings browser",
+		"Do not open settings window",
 	)
 
 	flag.Parse()
@@ -282,18 +281,14 @@ func main() {
 		os.Exit(0)
 	}()
 
-	if !*noOpen {
-		if err := exec.Command(
-			"open",
-			baseURL,
-		).Start(); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-		}
-	}
-
 	go pump(h, &macInput{
 		cursorMode: *cursor,
 	})
 
-	C.CFRunLoopRun()
+	if *noOpen {
+		C.CFRunLoopRun()
+	} else {
+		openWebView(baseURL)
+	}
+
 }
