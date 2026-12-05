@@ -35,7 +35,7 @@ jobs:
           go-version: "stable"
           cache-dependency-path: helper/go.sum
 
-      - name: Build
+      - name: Build standard edition
         working-directory: helper
         env:
           GOOS: darwin
@@ -46,19 +46,57 @@ jobs:
           go build -trimpath -ldflags "-s -w" \
             -o ../dist/blocktuber .
 
-      - name: Create macOS application
+      - name: Build keyboard edition
+        working-directory: helper
+        env:
+          GOOS: darwin
+          GOARCH: ${{ matrix.arch }}
+          CGO_ENABLED: "1"
         run: |
-          APP="dist/BlockTuber.app"
+          go vet -tags keyboard ./...
+          go build -tags keyboard \
+            -trimpath -ldflags "-s -w" \
+            -o ../dist/blocktuber-keyboard .
 
-          mkdir -p "$APP/Contents/MacOS"
-          mkdir -p "$APP/Contents/Resources"
+      - name: Create macOS applications
+        run: |
+          for APP in \
+            "dist/BlockTuber.app" \
+            "dist/BlockTuber-keyboard.app"
+          do
+            mkdir -p "$APP/Contents/MacOS"
+            mkdir -p "$APP/Contents/Resources"
 
-          cp helper/macos/Info.plist "$APP/Contents/Info.plist"
-          cp dist/blocktuber "$APP/Contents/MacOS/blocktuber"
+            cp helper/macos/Info.plist \
+              "$APP/Contents/Info.plist"
+          done
 
-          chmod +x "$APP/Contents/MacOS/blocktuber"
+          cp dist/blocktuber \
+            dist/BlockTuber.app/Contents/MacOS/blocktuber
 
-          plutil -lint "$APP/Contents/Info.plist"
+          cp dist/blocktuber-keyboard \
+            dist/BlockTuber-keyboard.app/Contents/MacOS/blocktuber-keyboard
+
+          chmod +x \
+            dist/BlockTuber.app/Contents/MacOS/blocktuber \
+            dist/BlockTuber-keyboard.app/Contents/MacOS/blocktuber-keyboard
+
+          PLIST="dist/BlockTuber-keyboard.app/Contents/Info.plist"
+
+          plutil -replace CFBundleName \
+            -string "BlockTuber-keyboard" "$PLIST"
+
+          plutil -replace CFBundleDisplayName \
+            -string "BlockTuber-keyboard" "$PLIST"
+
+          plutil -replace CFBundleIdentifier \
+            -string "io.github.sam-ple.blocktuber.keyboard" "$PLIST"
+
+          plutil -replace CFBundleExecutable \
+            -string "blocktuber-keyboard" "$PLIST"
+
+          plutil -lint dist/BlockTuber.app/Contents/Info.plist
+          plutil -lint "$PLIST"
 
       - name: Create application icon
         run: |
@@ -79,17 +117,29 @@ jobs:
           iconutil -c icns "$ICONSET" \
             -o dist/BlockTuber.app/Contents/Resources/BlockTuber.icns
 
-      - name: Sign application locally
-        run: |
-          codesign --force --sign - dist/BlockTuber.app
-          codesign --verify --strict dist/BlockTuber.app
+          cp dist/BlockTuber.app/Contents/Resources/BlockTuber.icns \
+            dist/BlockTuber-keyboard.app/Contents/Resources/BlockTuber.icns
 
-      - name: Package application
+      - name: Sign applications locally
+        run: |
+          for APP in \
+            "dist/BlockTuber.app" \
+            "dist/BlockTuber-keyboard.app"
+          do
+            codesign --force --sign - "$APP"
+            codesign --verify --strict "$APP"
+          done
+
+      - name: Package applications
         working-directory: dist
         run: |
           ditto -c -k --keepParent \
             BlockTuber.app \
             BlockTuber-macos-${{ matrix.arch }}.zip
+
+          ditto -c -k --keepParent \
+            BlockTuber-keyboard.app \
+            BlockTuber-keyboard-macos-${{ matrix.arch }}.zip
 
       - name: Checksum
         working-directory: dist
@@ -99,10 +149,25 @@ jobs:
             BlockTuber-macos-${{ matrix.arch }}.zip \
             > SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+          shasum -a 256 \
+            blocktuber-keyboard \
+            BlockTuber-keyboard-macos-${{ matrix.arch }}.zip \
+            > SHA256SUMS-keyboard.txt
+
+      - name: Upload standard edition
+        uses: actions/upload-artifact@v4
         with:
           name: blocktuber-macos-${{ matrix.arch }}
           path: |
             dist/blocktuber
             dist/BlockTuber-macos-${{ matrix.arch }}.zip
             dist/SHA256SUMS.txt
+
+      - name: Upload keyboard edition
+        uses: actions/upload-artifact@v4
+        with:
+          name: blocktuber-keyboard-macos-${{ matrix.arch }}
+          path: |
+            dist/blocktuber-keyboard
+            dist/BlockTuber-keyboard-macos-${{ matrix.arch }}.zip
+            dist/SHA256SUMS-keyboard.txt
