@@ -120,6 +120,16 @@ jobs:
           cp dist/BlockTuber.app/Contents/Resources/BlockTuber.icns \
             dist/BlockTuber-keyboard.app/Contents/Resources/BlockTuber.icns
 
+      - name: Include license files
+        run: |
+          for APP in \
+            "dist/BlockTuber.app" \
+            "dist/BlockTuber-keyboard.app"
+          do
+            cp LICENSE "$APP/Contents/Resources/LICENSE"
+            cp helper/licenses.txt "$APP/Contents/Resources/licenses.txt"
+          done
+          
       - name: Sign applications locally
         run: |
           for APP in \
