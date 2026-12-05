@@ -134,6 +134,12 @@ static int setup(void) {
     return 1;
 }
 
+// Detect whether the mouse cursor is currently visible.
+// Apple has deprecated this API without a replacement.
+static int cursorVisible(void) {
+    return CGCursorIsVisible() ? 1 : 0;
+}
+
 static void position(double *x, double *y) {
     *x = *y = 0.5;
 
@@ -185,7 +191,7 @@ func (m *macInput) takeDelta() (int32, int32) {
 }
 
 func (m *macInput) cursor() (bool, float64, float64) {
-	if !m.cursorMode {
+	if !m.cursorMode && C.cursorVisible() == 0 {
 		return false, 0.5, 0.5
 	}
 
@@ -204,7 +210,7 @@ func main() {
 	cursor := flag.Bool(
 		"cursor",
 		false,
-		"Track visible cursor on main display",
+		"Force cursor position tracking",
 	)
 
 	noOpen := flag.Bool(
