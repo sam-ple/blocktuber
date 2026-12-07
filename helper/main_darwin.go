@@ -234,6 +234,7 @@ func init() {
 	}
 }
 
+
 func main() {
 	runtime.LockOSThread()
 
@@ -254,18 +255,18 @@ func main() {
 	flag.Parse()
 
 	if C.hasInputPermission() == 0 {
-		fmt.Println("Input Monitoring permission is required.")
+		fmt.Println(macT("mac.permissionTitle"))
 
 		C.requestInputPermission()
 
 		if C.hasInputPermission() == 0 {
-			message := "システム設定 > プライバシーとセキュリティ > 入力監視でBlockTuberを許可してください。\n\n許可した後、BlockTuberを再起動してください。"
+			message := macT("mac.permissionMessage")
 
 			fmt.Fprintln(os.Stderr, message)
 
 			if !*noOpen {
 				showMacAlert(
-					"入力監視の許可が必要です",
+					macT("mac.permissionTitle"),
 					message,
 				)
 			}
@@ -275,13 +276,15 @@ func main() {
 	}
 
 	if C.setup() == 0 {
-		message := "マウス入力を開始できませんでした。\n\nシステム設定 > プライバシーとセキュリティ > 入力監視でBlockTuberが許可されているか確認してください。"
+		message := T("app.mouseFail") +
+			"\n\n" +
+			macT("mac.mouseMessage")
 
 		fmt.Fprintln(os.Stderr, message)
 
 		if !*noOpen {
 			showMacAlert(
-				"マウス入力エラー",
+				macT("mac.mouseTitle"),
 				message,
 			)
 		}
@@ -293,13 +296,15 @@ func main() {
 	h := newHub(s)
 
 	if err := startServer(h); err != nil {
-		message := "BlockTuberのサーバーを起動できませんでした。\n\nすでにBlockTuberが起動しているか、ポート39391が使用されている可能性があります。\n\n" + err.Error()
+		message := T("app.portFail", "port", "39391") +
+			"\n\n" +
+			err.Error()
 
 		fmt.Fprintln(os.Stderr, message)
 
 		if !*noOpen {
 			showMacAlert(
-				"BlockTuberを起動できません",
+				macT("mac.serverTitle"),
 				message,
 			)
 		}
@@ -308,9 +313,9 @@ func main() {
 	}
 
 	fmt.Println("BlockTuber for macOS")
-	fmt.Println("設定:", baseURL)
+	fmt.Println(macT("mac.settings"), baseURL)
 	fmt.Println("OBS:", baseURL+"/view")
-	fmt.Println("終了: Control+C")
+	fmt.Println(macT("mac.exit"))
 
 	sig := make(chan os.Signal, 1)
 
