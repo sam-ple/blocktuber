@@ -20,6 +20,17 @@ static int keyDown(int key) {
     ) ? 1 : 0;
 }
 
+static int mouseButtonDown(int button) {
+    if (button < 0) {
+        return 0;
+    }
+
+    return CGEventSourceButtonState(
+        kCGEventSourceStateCombinedSessionState,
+        (CGMouseButton)button
+    ) ? 1 : 0;
+}
+
 static uint32_t readKeys(
     int walk,
     int jump,
@@ -57,11 +68,12 @@ import (
 
 var macKeyboard struct {
 	sync.Mutex
-	enabled   bool
-	walk      bool
-	jump      bool
-	crouchKey int
-	crouchAlt int
+	enabled      bool
+	walk         bool
+	jump         bool
+	crouchKey    int
+	crouchAlt    int
+	crouchButton int
 }
 
 // Browser virtual key codes -> macOS key codes.
@@ -223,6 +235,7 @@ func init() {
 
 	macKeyboard.crouchKey = -1
 	macKeyboard.crouchAlt = -1
+	macKeyboard.crouchButton = -1
 
 	setKeyGroups = func(
 		walk, jump bool,
@@ -238,6 +251,18 @@ func init() {
 			macKeyboard.crouchAlt =
 			parseMacCrouchKey(crouch)
 
+		macKeyboard.crouchButton = -1
+
+		switch crouch {
+		case "xb1":
+			macKeyboard.crouchButton = 3
+
+		case "xb2":
+			macKeyboard.crouchButton = 4
+		}
+
+		// Return whether keyboard monitoring is needed.
+		// Mouse side buttons alone do not require it.
 		return walk ||
 			jump ||
 			macKeyboard.crouchKey >= 0
@@ -254,30 +279,37 @@ func init() {
 		macKeyboard.Lock()
 		defer macKeyboard.Unlock()
 
-		if !macKeyboard.enabled {
-			return `,"k":0`
+		var keys uint32
+
+		if macKeyboard.enabled {
+			var walk, jump C.int
+
+			if macKeyboard.walk {
+				walk = 1
+			}
+
+			if macKeyboard.jump {
+				jump = 1
+			}
+
+			keys = uint32(C.readKeys(
+				walk,
+				jump,
+				C.int(macKeyboard.crouchKey),
+				C.int(macKeyboard.crouchAlt),
+			))
 		}
 
-		var walk, jump C.int
-
-		if macKeyboard.walk {
-			walk = 1
+		// Mouse side buttons are independent of
+		// keyboard monitoring.
+		if macKeyboard.crouchButton >= 0 {
+			if C.mouseButtonDown(
+				C.int(macKeyboard.crouchButton),
+			) != 0 {
+				keys |= 32
+			}
 		}
 
-		if macKeyboard.jump {
-			jump = 1
-		}
-
-		keys := C.readKeys(
-			walk,
-			jump,
-			C.int(macKeyboard.crouchKey),
-			C.int(macKeyboard.crouchAlt),
-		)
-
-		return fmt.Sprintf(
-			`,"k":%d`,
-			uint32(keys),
-		)
+		return fmt.Sprintf(`,"k":%d`, keys)
 	}
 }
