@@ -237,6 +237,8 @@ func init() {
 func main() {
 	runtime.LockOSThread()
 
+	initLang()
+
 	cursor := flag.Bool(
 		"cursor",
 		false,
