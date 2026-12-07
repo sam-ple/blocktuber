@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && (!darwin || !cgo)
 
 // Windows 以外：動作確認用。マウスの代わりに、ゆっくり左右に振る動きと
 // 「止まる」時間を交互に流す。
