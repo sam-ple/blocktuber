@@ -16,6 +16,8 @@ code as minimal as possible.
 
 This macOS port is currently experimental.
 
+Based on upstream BlockTuber v0.5.0.
+
 Basic functionality has been successfully tested on
 an Apple M1 Mac.
 
@@ -37,6 +39,11 @@ an Apple M1 Mac.
 - Native macOS application
 - Embedded settings window powered by WKWebView
 - Optional keyboard-controlled animations
+- Customizable crouch key
+- Mouse side button support for crouching
+- Japanese and English language support
+- Automatic language selection based on macOS preferences
+- Additional languages through external JSON files
 
 Mouse click animations are disabled by default
 and can be enabled in the settings.
@@ -51,11 +58,15 @@ Two editions are available for macOS.
 | Mouse and trackpad tracking | Yes | Yes |
 | Mouse click animations | Yes | Yes |
 | OBS integration | Yes | Yes |
+| Japanese and English | Yes | Yes |
+| Additional language files | Yes | Yes |
 | Keyboard tracking | No | Optional |
 | Walking animations | No | Yes |
 | Keyboard-controlled turning | No | Yes |
 | Jumping animations | No | Yes |
 | Crouching animations | No | Yes |
+| Customizable crouch key | No | Yes |
+| Mouse side button crouching | No | Yes |
 
 ### Standard Edition
 
@@ -63,6 +74,9 @@ The standard edition does not include keyboard tracking.
 
 Recommended for users who only need mouse-based
 avatar animations.
+
+If you are unsure which edition to use,
+choose the standard edition.
 
 ### Keyboard Edition
 
@@ -72,10 +86,16 @@ avatar animations.
 - W, A, S, D: Walking
 - A, D: Turning when enabled
 - Space: Jumping
-- Shift or Control: Crouching
+- Shift: Crouching (default)
+
+The crouch key can be changed in the settings.
+
+Click the change button next to the crouch key setting,
+then press the desired key or mouse side button
+(Back or Forward).
 
 Keyboard-controlled animations can be enabled or disabled
-in the settings.
+individually in the settings.
 
 Both editions share the same settings and OBS source URL.
 
@@ -156,6 +176,55 @@ chmod +x blocktuber-keyboard
 
 Press Ctrl+C in Terminal to stop BlockTuber.
 
+## Language Settings
+
+Use the globe icon (🌐) at the top right of the settings
+window to change the display language.
+
+The following options are available by default:
+
+- Auto
+- 日本語 (Japanese)
+- English
+
+Auto selects the language based on your macOS language
+preferences, with English as the fallback when a matching
+language is unavailable.
+
+The selected language is saved automatically.
+
+### Adding a Language
+
+Additional languages can be added using external JSON files.
+
+1. Download [helper/lang/en.json](helper/lang/en.json)
+   as a translation template.
+2. Save the file using a language code as its name,
+   such as `fr.json` or `pt-BR.json`.
+3. Translate the text values.
+   - `_name` specifies the language name displayed
+     in the language selection menu.
+   - Preserve translation placeholders such as `{n}`
+     and `{url}`.
+   - Preserve JSON escape sequences such as `\n`.
+4. Place the JSON file in the following directory:
+
+```text
+~/Library/Application Support/BlockTuber/lang/
+```
+
+5. Create the directory if it does not exist.
+6. Restart BlockTuber.
+7. Select the new language using the globe icon.
+
+A custom language file can also override existing
+Japanese or English translations.
+
+Language files are treated as text, not executable code.
+
+macOS-specific native startup dialogs currently support
+Japanese and English.
+
 ## macOS Security
 
 The macOS applications use ad-hoc code signing
@@ -220,6 +289,8 @@ The same OBS source URL is used by both editions.
 | Mouse clicks do not animate the avatar | Enable mouse click animations in the settings. |
 | Keyboard settings are unavailable | Make sure you are using the keyboard edition. |
 | Keyboard animations do not work | Check Input Monitoring permission and enable the desired keyboard animation settings. |
+| Custom crouch key does not work | Try another supported key or mouse button. |
+| Additional language is unavailable | Check the JSON file name, format, and language directory, then restart BlockTuber. |
 | BlockTuber stops opening after an update | Remove and re-register BlockTuber in Input Monitoring. |
 | OBS does not display the avatar | Start BlockTuber and refresh the OBS Browser source. Check the source URL. |
 | Server cannot start | Check whether BlockTuber is already running or port 39391 is in use. |
@@ -234,14 +305,51 @@ The standard edition does not include keyboard tracking.
 The keyboard edition reads the current state of selected
 keys when keyboard-controlled animations are enabled.
 
-Keyboard tracking is limited to the keys used for
-walking, jumping, and crouching animations.
+Keyboard tracking is limited to the enabled animation
+groups:
+
+- W, A, S, D for walking and turning
+- Space for jumping
+- The selected crouch key
+
+If a mouse side button is selected for crouching,
+the selected mouse button is checked instead.
+
+When all keyboard-controlled animations are disabled,
+keyboard input is not read.
+
+Selecting only a mouse side button for crouching
+does not require keyboard tracking.
 
 The keyboard tracking implementation does not record
 typed text or maintain a keystroke history.
 
 The avatar and settings interface use a local server
 on 127.0.0.1.
+
+### Before Using the Keyboard Edition
+
+The keyboard edition can read the state of selected
+keys while other applications are active.
+
+Although BlockTuber does not record typed text,
+this type of input monitoring may raise concerns:
+
+- Security software may flag keyboard monitoring
+  as suspicious.
+- Some games may consider external input monitoring
+  incompatible with their anti-cheat policies.
+- Speedrun submissions may be rejected under rules
+  that restrict external keyboard monitoring tools.
+
+BlockTuber does not send keyboard input to games
+or modify game data.
+
+Check the relevant game or speedrunning rules
+before using the keyboard edition.
+
+If you are concerned about keyboard monitoring,
+use the standard edition.
 
 ## Known Limitations
 
@@ -255,6 +363,12 @@ on 127.0.0.1.
 - Automatic cursor visibility detection relies on
   a deprecated macOS API and may not work reliably
   on all macOS versions.
+- Some custom keys may behave differently depending
+  on the keyboard layout.
+- Mouse side button compatibility may vary depending
+  on the mouse and its configuration.
+- macOS-specific native startup dialogs currently
+  support Japanese and English.
 - Compatibility with all macOS versions and Apple Silicon
   models has not been fully verified.
 
@@ -270,6 +384,24 @@ macOS-specific development takes place in the `macos`
 branch.
 
 New upstream features are evaluated for macOS compatibility.
+
+### Versioning
+
+Starting with v0.5.0-macos, macOS releases follow
+the corresponding upstream BlockTuber version.
+
+The `-macos` suffix identifies the unofficial macOS port.
+
+| macOS release | Upstream version |
+| --- | --- |
+| v0.1.0-macos | v0.4.2 |
+| v0.5.0-macos | v0.5.0 |
+
+The initial macOS release used independent version
+numbering.
+
+Matching upstream version numbers does not imply
+identical platform compatibility or stability.
 
 ## Roadmap
 
@@ -290,9 +422,16 @@ New upstream features are evaluated for macOS compatibility.
 - [x] Optional keyboard tracking
 - [x] Separate standard and keyboard editions
 - [x] License files included in application bundles
-- [ ] Final release testing
-- [ ] GitHub Releases distribution
+- [x] GitHub Releases distribution
+- [x] Upstream v0.5.0 integration
+- [x] Japanese and English language support
+- [x] Automatic macOS language selection
+- [x] External language file support
+- [x] Customizable crouch key
+- [x] Mouse side button support for crouching
 - [ ] Continued upstream feature compatibility
+- [ ] Additional macOS compatibility testing
+- [ ] Final stable release testing
 - [ ] Code signing and notarization evaluation
 
 ## Credits
