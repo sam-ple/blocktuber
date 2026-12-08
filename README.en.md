@@ -142,9 +142,10 @@ A GitHub account is required to download Actions artifacts.
 3. Move the extracted application to your Applications
    folder if desired.
 4. Open `BlockTuber.app` or `BlockTuber-keyboard.app`.
-5. Allow Input Monitoring permission if required.
-6. Restart BlockTuber after granting permission.
-7. Load your Minecraft skin and customize your avatar.
+5. If macOS blocks the app, follow [Allowing the App to Open](#allowing-the-app-to-open).
+6. Grant [Input Monitoring](#input-monitoring) permission.
+7. Restart BlockTuber after granting permission.
+8. Load your Minecraft skin and customize your avatar.
 
 Keep BlockTuber running while streaming.
 
@@ -277,9 +278,19 @@ and are not notarized by Apple.
 macOS may display a security warning when opening
 the application for the first time.
 
-If macOS blocks the application, verify that the file
-was obtained from a trusted release before allowing it
-to run through System Settings.
+### Allowing the App to Open
+
+This applies to both editions. Follow these steps only if macOS blocks the application.
+
+1. Verify that the file was downloaded from [this project's macOS releases](https://github.com/sam-ple/blocktuber/releases).
+2. Attempt to open the app and dismiss the macOS warning.
+3. Open System Settings > Privacy & Security.
+4. Under Security, find the BlockTuber entry and click Open Anyway (このまま開く).
+5. Confirm that you want to open the app and authenticate if prompted.
+
+<img src="docs/macos/gatekeeper.webp" alt="Open Anyway button in macOS Privacy and Security settings" width="720">
+
+The screenshot shows the Keyboard Edition with macOS set to Japanese. The same procedure applies to the Standard Edition. The interface may vary by macOS version. There is no need to disable system-wide security protections.
 
 ### Input Monitoring
 
@@ -292,9 +303,12 @@ for optional keyboard tracking.
 1. Open System Settings.
 2. Go to Privacy & Security.
 3. Select Input Monitoring.
-4. Enable permission for the BlockTuber edition
-   you are using.
+4. Enable permission for the BlockTuber edition you are using. If it is not listed, use the + button to add the app.
 5. Restart BlockTuber.
+
+<img src="docs/macos/input-monitoring.webp" alt="Input Monitoring permission enabled for BlockTuber-keyboard" width="720">
+
+The screenshot shows the Keyboard Edition with macOS set to Japanese. The Standard Edition also requires Input Monitoring for mouse tracking.
 
 The standard and keyboard editions have separate
 application identifiers and may require separate permissions.
