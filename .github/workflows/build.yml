@@ -8,7 +8,9 @@ name: build
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags:
+      - "v*"
+      - "!v*-macos*"
 
 permissions:
   contents: write # リリースの作成に必要
