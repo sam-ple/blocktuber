@@ -1,465 +1,338 @@
-
 # BlockTuber for macOS
 
-An unofficial macOS port of BlockTuber for Apple Silicon Macs.
+日本語 | [English](README.en.md)
 
-BlockTuber turns your Minecraft skin into an animated 3D
-avatar for OBS streaming.
+BlockTuberは、shin_rikeigakari氏が開発した、Minecraftのスキンを使って動く3DアバターをOBSに表示するアプリです。
 
-**No webcam. No microphone. No Minecraft installation required.**
+本プロジェクトは、Apple Silicon搭載Mac向けの独立した非公式macOS移植版です。
 
-## About
+**Windows版をお探しの方は、[本家BlockTuber](https://github.com/rikeigakaridev-crypto/blocktuber)をご覧ください。**
 
-The goal of this project is to bring the original BlockTuber
-experience to macOS while keeping changes to the upstream
-code as minimal as possible.
+**Webカメラ・マイク・Minecraft本体のインストールは不要です。**
 
-This macOS port is currently experimental.
+**[macOS版をダウンロード](https://github.com/sam-ple/blocktuber/releases)**
 
-Based on upstream BlockTuber v0.5.0.
+## BlockTuberについて
 
-Basic functionality has been successfully tested on
-an Apple M1 Mac.
+本家のコードへの変更を最小限に抑え、オリジナルのBlockTuberの使い心地をmacOSでも再現することを目指しています。
 
-## Features
+現在は試験公開版です。本家BlockTuber v0.5.0をベースにしています。
 
-- Minecraft skin support
-- Mouse and trackpad tracking
-- Automatic idle animations
-- Automatic blinking
-- Gentle arm movement
-- Mouse click arm animations
-- Selectable left or right arm for click animations
-- Automatic cursor visibility detection
-- Sleep mode
-- Customizable avatar appearance
-- Automatic settings saving
-- Transparent background
-- OBS browser source integration
-- Native macOS application
-- Embedded settings window powered by WKWebView
-- Optional keyboard-controlled animations
-- Customizable crouch key
-- Mouse side button support for crouching
-- Japanese and English language support
-- Automatic language selection based on macOS preferences
-- Additional languages through external JSON files
+Apple M1搭載Macで基本動作を確認しています。
 
-Mouse click animations are disabled by default
-and can be enabled in the settings.
+## 主な機能
 
-## Editions
+- Minecraftスキン対応
+- マウス・トラックパッド連動
+- 自動待機モーション
+- 自動まばたき
+- 腕のゆるやかな揺れ
+- マウスクリックによる腕振り
+- 腕振りに使う左右の腕の選択
+- カーソル表示状態の自動判定
+- スリープモード
+- アバターの外観調整
+- 設定の自動保存
+- 背景透過
+- OBSブラウザソース連携
+- macOSネイティブアプリ
+- WKWebViewによる内蔵設定画面
+- オプションのキーボード連動モーション
+- しゃがむキーの変更
+- マウスサイドボタンによるしゃがみ
+- 日本語・英語対応
+- macOSの言語設定に合わせた自動選択
+- 外部JSONによる言語追加
 
-Two editions are available for macOS.
+クリックによる腕振りは初期状態ではOFFです。設定画面で有効にできます。
 
-| Feature | Standard | Keyboard |
+## エディション
+
+macOS版には2種類のエディションがあります。
+
+| 機能 | 通常版 | キーボード連動版 |
 | --- | --- | --- |
-| Minecraft skin support | Yes | Yes |
-| Mouse and trackpad tracking | Yes | Yes |
-| Mouse click animations | Yes | Yes |
-| OBS integration | Yes | Yes |
-| Japanese and English | Yes | Yes |
-| Additional language files | Yes | Yes |
-| Keyboard tracking | No | Optional |
-| Walking animations | No | Yes |
-| Keyboard-controlled turning | No | Yes |
-| Jumping animations | No | Yes |
-| Crouching animations | No | Yes |
-| Customizable crouch key | No | Yes |
-| Mouse side button crouching | No | Yes |
+| Minecraftスキン | 対応 | 対応 |
+| マウス・トラックパッド連動 | 対応 | 対応 |
+| クリックによる腕振り | 対応 | 対応 |
+| OBS連携 | 対応 | 対応 |
+| 日本語・英語 | 対応 | 対応 |
+| 言語ファイル追加 | 対応 | 対応 |
+| キーボード入力の読み取り | なし | 任意 |
+| 歩くモーション | 非対応 | 対応 |
+| キーボードによる方向転換 | 非対応 | 対応 |
+| ジャンプ | 非対応 | 対応 |
+| しゃがみ | 非対応 | 対応 |
+| しゃがむキーの変更 | 非対応 | 対応 |
+| サイドボタンによるしゃがみ | 非対応 | 対応 |
 
-### Standard Edition
+### 通常版
 
-The standard edition does not include keyboard tracking.
+キーボード入力は一切読み取りません。マウス連動だけで利用したい方におすすめです。
 
-Recommended for users who only need mouse-based
-avatar animations.
+**迷ったら通常版を選んでください。**
 
-If you are unsure which edition to use,
-choose the standard edition.
+### キーボード連動版
 
-### Keyboard Edition
+キーボードによるモーションを任意で有効にできます。利用前に「キーボードを読む版を使う前に」をお読みください。
 
-The keyboard edition supports optional keyboard-controlled
-avatar animations.
+- W・A・S・D：歩く
+- A・D：有効時に方向転換
+- Space：ジャンプ
+- Shift：しゃがむ（初期設定）
 
-- W, A, S, D: Walking
-- A, D: Turning when enabled
-- Space: Jumping
-- Shift: Crouching (default)
+しゃがむキーは設定画面で変更できます。「しゃがむキー」の「変更」を押して、使いたい対応キーまたはマウスのサイドボタン（戻る・進む）を押してください。
 
-The crouch key can be changed in the settings.
+各キーボード連動モーションは個別にON/OFFできます。
 
-Click the change button next to the crouch key setting,
-then press the desired key or mouse side button
-(Back or Forward).
+両エディションは設定とOBSソースURLを共有します。同時起動はできません。
 
-Keyboard-controlled animations can be enabled or disabled
-individually in the settings.
+## 対応環境
 
-Both editions share the same settings and OBS source URL.
-
-Only one edition can run at a time.
-
-## Supported Platforms
-
-| Platform | Status |
+| 環境 | 対応状況 |
 | --- | --- |
-| Apple Silicon (ARM64) | Supported (experimental) |
-| Intel Mac | Not supported |
-| Windows | See the original project |
+| Apple Silicon（ARM64） | 対応（試験公開） |
+| Intel Mac | 非対応 |
+| Windows | 本家プロジェクトをご利用ください |
 
-Tested on an Apple M1 Mac.
+Apple M1搭載Macで動作確認しています。他のApple Siliconモデルや古いmacOSでの互換性は十分に検証されていません。
 
-Compatibility with other Apple Silicon models and older
-macOS versions has not been fully verified.
+## ダウンロード
 
-## Download
+[GitHub Releases](https://github.com/sam-ple/blocktuber/releases)から、どちらか1つをダウンロードしてください。
 
-Download the macOS version from GitHub Releases.
-
-https://github.com/sam-ple/blocktuber/releases
-
-| Edition | Download file |
+| エディション | ファイル |
 | --- | --- |
-| Standard | `BlockTuber-macos-arm64.zip` |
-| Keyboard | `BlockTuber-keyboard-macos-arm64.zip` |
+| 通常版 | `BlockTuber-macos-arm64.zip` |
+| キーボード連動版 | `BlockTuber-keyboard-macos-arm64.zip` |
 
-Development builds are also available through GitHub Actions.
+開発版は[GitHub Actions](https://github.com/sam-ple/blocktuber/actions)からも取得できます。Actionsの成果物のダウンロードにはGitHubアカウントが必要です。
 
-https://github.com/sam-ple/blocktuber/actions
+## 使い方
 
-A GitHub account is required to download Actions artifacts.
+1. GitHub Releasesから使用するエディションをダウンロードします。
+2. ZIPファイルを解凍します。
+3. 必要に応じてアプリを「アプリケーション」フォルダに移動します。
+4. `BlockTuber.app` または `BlockTuber-keyboard.app` を開きます。
+5. 必要に応じて入力監視を許可します。
+6. 許可後にBlockTuberを再起動します。
+7. Minecraftスキンを読み込み、アバターを調整します。
 
-## Getting Started
+配信中はBlockTuberを起動したままにしてください。設定ウィンドウを閉じると終了します。設定画面のために外部ブラウザを開く必要はありません。
 
-1. Download your preferred edition from GitHub Releases.
-2. Extract the downloaded ZIP file.
-3. Move the extracted application to your Applications
-   folder if desired.
-4. Open `BlockTuber.app` or `BlockTuber-keyboard.app`.
-5. Allow Input Monitoring permission if required.
-6. Restart BlockTuber after granting permission.
-7. Load your Minecraft skin and customize your avatar.
+### 開発版
 
-Keep BlockTuber running while streaming.
+GitHub Actionsの成果物にはアプリ配布用ZIP、単体実行ファイル、SHA-256チェックサムが含まれています。アプリを開く前に配布用ZIPを解凍してください。
 
-Close the settings window to exit BlockTuber.
+### ターミナルからの起動
 
-No external browser is required for the settings interface.
+開発版にはテスト・トラブルシューティング用の単体実行ファイルが含まれます。
 
-### Development Builds
-
-GitHub Actions artifacts contain an application ZIP,
-a standalone executable, and SHA-256 checksums.
-
-Extract the application ZIP before opening the application.
-
-### Terminal Mode
-
-Standalone executables are included in development
-builds for testing and troubleshooting.
-
-Standard edition:
+通常版：
 
 ```sh
 chmod +x blocktuber
 ./blocktuber
 ```
 
-Keyboard edition:
+キーボード連動版：
 
 ```sh
 chmod +x blocktuber-keyboard
 ./blocktuber-keyboard
 ```
 
-Press Ctrl+C in Terminal to stop BlockTuber.
+終了するにはターミナルでControl+Cを押します。
 
-## Language Settings
+## OBSの設定
 
-Use the globe icon (🌐) at the top right of the settings
-window to change the display language.
-
-The following options are available by default:
-
-- Auto
-- 日本語 (Japanese)
-- English
-
-Auto selects the language based on your macOS language
-preferences, with English as the fallback when a matching
-language is unavailable.
-
-The selected language is saved automatically.
-
-### Adding a Language
-
-Additional languages can be added using external JSON files.
-
-1. Download [helper/lang/en.json](helper/lang/en.json)
-   as a translation template.
-2. Save the file using a language code as its name,
-   such as `fr.json` or `pt-BR.json`.
-3. Translate the text values.
-   - `_name` specifies the language name displayed
-     in the language selection menu.
-   - Preserve translation placeholders such as `{n}`
-     and `{url}`.
-   - Preserve JSON escape sequences such as `\n`.
-4. Place the JSON file in the following directory:
-
-```text
-~/Library/Application Support/BlockTuber/lang/
-```
-
-5. Create the directory if it does not exist.
-6. Restart BlockTuber.
-7. Select the new language using the globe icon.
-
-A custom language file can also override existing
-Japanese or English translations.
-
-Language files are treated as text, not executable code.
-
-macOS-specific native startup dialogs currently support
-Japanese and English.
-
-## macOS Security
-
-The macOS applications use ad-hoc code signing
-and are not notarized by Apple.
-
-macOS may display a security warning when opening
-the application for the first time.
-
-If macOS blocks the application, verify that the file
-was obtained from a trusted release before allowing it
-to run through System Settings.
-
-### Input Monitoring
-
-BlockTuber requires Input Monitoring permission
-to track mouse and trackpad input.
-
-The keyboard edition also uses this permission
-for optional keyboard tracking.
-
-1. Open System Settings.
-2. Go to Privacy & Security.
-3. Select Input Monitoring.
-4. Enable permission for the BlockTuber edition
-   you are using.
-5. Restart BlockTuber.
-
-The standard and keyboard editions have separate
-application identifiers and may require separate permissions.
-
-When launching the standalone executable from Terminal,
-permission for Terminal may also be required.
-
-After updating BlockTuber, macOS may require the application
-to be registered again in Input Monitoring.
-
-If necessary, remove the previous BlockTuber entry,
-add the new application, and restart BlockTuber.
-
-## OBS Setup
-
-1. Start BlockTuber.
-2. Open OBS Studio.
-3. Add a Browser source.
-4. Enter the following URL:
+1. BlockTuberを起動します。
+2. OBS Studioを開きます。
+3. ソースに「ブラウザ」を追加します。
+4. 次のURLを入力します。
 
 ```text
 http://127.0.0.1:39391/view
 ```
 
-5. Set the width and height to match your stream resolution.
-6. Adjust the avatar using the BlockTuber settings window.
+5. 配信解像度に合わせて幅と高さを設定します。
+6. BlockTuberの設定画面でアバターを調整します。
 
-The same OBS source URL is used by both editions.
+両エディションで同じURLを使用します。
 
-## Troubleshooting
+## 言語設定
 
-| Problem | Solution |
+設定画面右上の🌐から表示言語を変更できます。
+
+- 自動
+- 日本語
+- English
+
+「自動」はmacOSの優先言語に合わせます。対応する言語がない場合は英語になります。選択した言語は自動保存されます。
+
+### 言語を追加する
+
+外部JSONファイルで言語を追加できます。
+
+1. [helper/lang/en.json](helper/lang/en.json)を翻訳用テンプレートとしてダウンロードします。
+2. `fr.json` や `pt-BR.json` など、言語コードをファイル名にして保存します。
+3. テキストの値を翻訳します。
+   - `_name` は言語選択メニューに表示される名前です。
+   - `{n}` や `{url}` などの置換用プレースホルダーは残してください。
+   - `\n` などのJSONエスケープシーケンスも維持してください。
+4. 次のフォルダにJSONを配置します。存在しない場合は作成してください。
+
+```text
+~/Library/Application Support/BlockTuber/lang/
+```
+
+5. BlockTuberを再起動します。
+6. 🌐から追加した言語を選択します。
+
+日本語・英語の既存翻訳も外部ファイルで上書きできます。言語ファイルは実行コードではなくテキストとして扱われます。
+
+macOS固有の起動時ダイアログは現在、日本語と英語に対応しています。
+
+## キーボードを読む版を使う前に
+
+キーボード連動版は、他のアプリを使用している間も選択されたキーの押下状態を読み取ります。入力した文章は記録しませんが、このような入力監視には次の注意点があります。
+
+- セキュリティソフトに不審な動作と判断される可能性があります。
+- ゲームによっては外部の入力監視がアンチチートの方針に抵触する可能性があります。
+- RTAなどの記録申請が、外部キーボード監視ツールを制限するルールにより却下される可能性があります。
+
+BlockTuberはゲームへのキー入力の送信やゲームデータの変更を行いません。利用前にゲームや記録申請先のルールをご確認ください。
+
+不安な場合は通常版をご利用ください。
+
+## macOSのセキュリティと権限
+
+macOS版はアドホック署名されていますが、Appleの公証は受けていません。初回起動時にセキュリティ警告が表示される場合があります。
+
+起動がブロックされた場合は、信頼できる配布元から取得したファイルであることを確認したうえで、システム設定から実行を許可してください。
+
+### 入力監視
+
+マウス・トラックパッド連動には入力監視の許可が必要です。キーボード連動版では任意のキーボード連動にも使用します。
+
+1. システム設定を開きます。
+2. 「プライバシーとセキュリティ」を開きます。
+3. 「入力監視」を選択します。
+4. 使用するBlockTuberのエディションを許可します。
+5. BlockTuberを再起動します。
+
+両エディションは別々のアプリ識別子を使用するため、それぞれ許可が必要な場合があります。ターミナルから単体実行ファイルを起動する場合は、ターミナルへの許可も必要になることがあります。
+
+アップデート後に入力監視の再登録が必要になる場合があります。その場合は以前の登録を削除し、新しいアプリを追加して再起動してください。
+
+## トラブルシューティング
+
+| 症状 | 対処方法 |
 | --- | --- |
-| BlockTuber does not open | Check macOS Security and Input Monitoring permissions. |
-| Avatar does not respond to mouse movement | Check Input Monitoring permission and the selected animation mode. |
-| Mouse clicks do not animate the avatar | Enable mouse click animations in the settings. |
-| Keyboard settings are unavailable | Make sure you are using the keyboard edition. |
-| Keyboard animations do not work | Check Input Monitoring permission and enable the desired keyboard animation settings. |
-| Custom crouch key does not work | Try another supported key or mouse button. |
-| Additional language is unavailable | Check the JSON file name, format, and language directory, then restart BlockTuber. |
-| BlockTuber stops opening after an update | Remove and re-register BlockTuber in Input Monitoring. |
-| OBS does not display the avatar | Start BlockTuber and refresh the OBS Browser source. Check the source URL. |
-| Server cannot start | Check whether BlockTuber is already running or port 39391 is in use. |
+| 起動しない | macOSのセキュリティ設定と入力監視を確認してください。 |
+| マウスに反応しない | 入力監視と選択中のモーションモードを確認してください。 |
+| クリックで腕が動かない | 設定でクリックによる腕振りを有効にしてください。 |
+| キーボード設定が表示されない | キーボード連動版を使用しているか確認してください。 |
+| キーボード連動が動かない | 入力監視と各モーションの設定を確認してください。 |
+| 変更したしゃがむキーが動かない | 別の対応キーやマウスボタンを試してください。 |
+| 追加言語が表示されない | JSONのファイル名・形式・配置先を確認し、再起動してください。 |
+| 更新後に起動しない | 入力監視から削除し、再登録してください。 |
+| OBSに表示されない | BlockTuberを起動し、URLを確認してブラウザソースを更新してください。 |
+| サーバーが起動しない | 二重起動やポート39391の使用状況を確認してください。 |
 
-## Privacy
+## プライバシー
 
-The macOS input implementation monitors mouse movement
-and mouse button events for avatar animations.
+macOS版はアバターのモーションのためにマウスの移動とボタンイベントを監視します。
 
-The standard edition does not include keyboard tracking.
+通常版はキーボード入力を読み取りません。キーボード連動版は、有効にしたモーションに必要なキーの現在の押下状態だけを読み取ります。
 
-The keyboard edition reads the current state of selected
-keys when keyboard-controlled animations are enabled.
+- 歩く・方向転換：W・A・S・D
+- ジャンプ：Space
+- しゃがむ：選択したキー
 
-Keyboard tracking is limited to the enabled animation
-groups:
+しゃがむ操作にサイドボタンを選択した場合は、そのマウスボタンの状態を取得します。すべてのキーボード連動をOFFにした場合や、しゃがみにサイドボタンだけを使用する場合はキーボード入力を読み取りません。
 
-- W, A, S, D for walking and turning
-- Space for jumping
-- The selected crouch key
+入力した文章やキー入力の履歴は記録しません。アバターと設定画面はローカルサーバー（127.0.0.1）を使用します。
 
-If a mouse side button is selected for crouching,
-the selected mouse button is checked instead.
+## 既知の制限事項
 
-When all keyboard-controlled animations are disabled,
-keyboard input is not read.
+- Apple Silicon搭載Macのみ対応しています。Intel Macは非対応です。
+- Appleの公証は受けていません。
+- 更新後に入力監視の再許可が必要になる場合があります。
+- 両エディションは同じポートを使用するため同時起動できません。
+- カーソル表示状態の自動判定には非推奨のmacOS APIを使用しており、すべてのmacOSで正常に動作するとは限りません。
+- キーボード配列によって一部の変更キーの動作が異なる場合があります。
+- サイドボタンの動作はマウスの機種や設定に依存する場合があります。
+- macOS固有の起動時ダイアログは現在、日本語と英語に対応しています。
+- すべてのmacOSバージョンとApple Siliconモデルでの互換性は未検証です。
 
-Selecting only a mouse side button for crouching
-does not require keyboard tracking.
+## 開発
 
-The keyboard tracking implementation does not record
-typed text or maintain a keystroke history.
+本家BlockTuberとの互換性維持を目指しています。
 
-The avatar and settings interface use a local server
-on 127.0.0.1.
+`main` ブランチは本家への追従用、`macos` ブランチはmacOS固有の開発用です。本家の新機能はmacOSでの互換性を確認しながら取り込みます。
 
-### Before Using the Keyboard Edition
+### バージョン管理
 
-The keyboard edition can read the state of selected
-keys while other applications are active.
+v0.5.0-macosから本家のバージョン番号に合わせています。`-macos` は非公式macOS移植版を示します。
 
-Although BlockTuber does not record typed text,
-this type of input monitoring may raise concerns:
-
-- Security software may flag keyboard monitoring
-  as suspicious.
-- Some games may consider external input monitoring
-  incompatible with their anti-cheat policies.
-- Speedrun submissions may be rejected under rules
-  that restrict external keyboard monitoring tools.
-
-BlockTuber does not send keyboard input to games
-or modify game data.
-
-Check the relevant game or speedrunning rules
-before using the keyboard edition.
-
-If you are concerned about keyboard monitoring,
-use the standard edition.
-
-## Known Limitations
-
-- Apple Silicon Macs only.
-- Intel Macs are not currently supported.
-- Applications are not notarized by Apple.
-- Input Monitoring permission may need to be granted
-  again after an update.
-- Both editions use the same local server port and
-  cannot run simultaneously.
-- Automatic cursor visibility detection relies on
-  a deprecated macOS API and may not work reliably
-  on all macOS versions.
-- Some custom keys may behave differently depending
-  on the keyboard layout.
-- Mouse side button compatibility may vary depending
-  on the mouse and its configuration.
-- macOS-specific native startup dialogs currently
-  support Japanese and English.
-- Compatibility with all macOS versions and Apple Silicon
-  models has not been fully verified.
-
-## Development
-
-This project aims to maintain compatibility with the
-original BlockTuber project.
-
-The `main` branch is intended to track the upstream
-repository.
-
-macOS-specific development takes place in the `macos`
-branch.
-
-New upstream features are evaluated for macOS compatibility.
-
-### Versioning
-
-Starting with v0.5.0-macos, macOS releases follow
-the corresponding upstream BlockTuber version.
-
-The `-macos` suffix identifies the unofficial macOS port.
-
-| macOS release | Upstream version |
+| macOS版 | 本家バージョン |
 | --- | --- |
 | v0.1.0-macos | v0.4.2 |
 | v0.5.0-macos | v0.5.0 |
 
-The initial macOS release used independent version
-numbering.
+初回公開版は独自のバージョン番号を使用していました。本家と番号が一致していても、プラットフォームの互換性や安定性が同一であることを保証するものではありません。
 
-Matching upstream version numbers does not imply
-identical platform compatibility or stability.
+## 開発ロードマップ
 
-## Roadmap
+- [x] 初期macOS移植
+- [x] Apple Siliconビルド
+- [x] M1 Macでのテスト
+- [x] マウス・トラックパッド連動
+- [x] Minecraftプレイ中のテスト
+- [x] OBS連携
+- [x] 権限の自動確認
+- [x] 本家のクリックモーション対応
+- [x] macOSネイティブアプリ
+- [x] 内蔵設定ウィンドウ
+- [x] アプリ終了と設定保存
+- [x] 起動時の警告ダイアログ
+- [x] カーソル表示状態の自動判定
+- [x] マウスボタン解放状態の復旧処理
+- [x] 任意のキーボード連動
+- [x] 通常版・キーボード連動版の分離
+- [x] アプリへのライセンスファイル同梱
+- [x] GitHub Releasesでの配布
+- [x] 本家v0.5.0の取り込み
+- [x] 日本語・英語対応
+- [x] macOS言語の自動選択
+- [x] 外部言語ファイル対応
+- [x] しゃがむキーの変更
+- [x] サイドボタンによるしゃがみ
+- [ ] 本家の新機能への継続対応
+- [ ] macOS互換性の追加テスト
+- [ ] 安定版公開に向けた最終テスト
+- [ ] コード署名・公証の検討
 
-- [x] Initial macOS port
-- [x] Apple Silicon build
-- [x] M1 Mac testing
-- [x] Mouse and trackpad tracking
-- [x] Minecraft gameplay testing
-- [x] OBS integration
-- [x] Automatic permission checking
-- [x] Upstream mouse click animation support
-- [x] Native macOS application
-- [x] Embedded settings window
-- [x] Application termination and settings saving
-- [x] Native startup warning dialog implementation
-- [x] Automatic cursor visibility detection implementation
-- [x] Mouse button release recovery implementation
-- [x] Optional keyboard tracking
-- [x] Separate standard and keyboard editions
-- [x] License files included in application bundles
-- [x] GitHub Releases distribution
-- [x] Upstream v0.5.0 integration
-- [x] Japanese and English language support
-- [x] Automatic macOS language selection
-- [x] External language file support
-- [x] Customizable crouch key
-- [x] Mouse side button support for crouching
-- [ ] Continued upstream feature compatibility
-- [ ] Additional macOS compatibility testing
-- [ ] Final stable release testing
-- [ ] Code signing and notarization evaluation
+## クレジット
 
-## Credits
+本家BlockTuber開発者：shin_rikeigakari
 
-Original BlockTuber developer: shin_rikeigakari
+本家リポジトリ：https://github.com/rikeigakaridev-crypto/blocktuber
 
-Original repository:
-https://github.com/rikeigakaridev-crypto/blocktuber
+macOS移植版のメンテナンス：sam-ple
 
-macOS port maintained by sam-ple.
+本プロジェクトはBlockTuberの独立した非公式フォークです。
 
-This is an independent, unofficial fork of BlockTuber.
+## ライセンス
 
-## License
+MITライセンスで公開しています。詳細は[LICENSE](LICENSE)をご覧ください。
 
-This project is licensed under the MIT License.
+サードパーティのライセンス情報は[helper/licenses.txt](helper/licenses.txt)に記載されています。両ファイルは配布アプリのResourcesディレクトリに同梱されています。
 
-See [LICENSE](LICENSE) for details.
-
-Third-party license information is available in
-[helper/licenses.txt](helper/licenses.txt).
-
-Both license files are included in the Resources directory
-of the distributed macOS application bundles.
-
-## Disclaimer
+## 免責事項
 
 NOT AN OFFICIAL MINECRAFT PRODUCT.
 NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
-Minecraft is a trademark of Microsoft.
+MinecraftはMicrosoftの商標です。

@@ -1,130 +1,469 @@
-# BlockTuber
+# BlockTuber for macOS
 
-English | [日本語](README.md)
+[日本語](README.md) | English
 
-**BlockTuber turns a single Minecraft skin image into a full-body character that moves like a VTuber on your stream.**
-You add it to your stream with an OBS "Browser" source. For Windows 10 / 11.
+BlockTuber is an application developed by shin_rikeigakari that turns a Minecraft skin into an animated 3D avatar for OBS streaming.
 
-<p align="center"><img src="docs/images/demo.webp" alt="The character on the left side of the game screen turns its face to follow the mouse" width="800"></p>
+This project is an independent, unofficial macOS port for Apple Silicon Macs.
 
-**[⬇ Download (latest)](../../releases/latest)**
+**Looking for the original Windows version?** Visit [the original BlockTuber project](https://github.com/rikeigakaridev-crypto/blocktuber).
 
-> NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+**No webcam. No microphone. No Minecraft installation required.**
+
+**[Download for macOS](https://github.com/sam-ple/blocktuber/releases)**
+
+## About
+
+The goal of this project is to bring the original BlockTuber
+experience to macOS while keeping changes to the upstream
+code as minimal as possible.
+
+This macOS port is currently experimental.
+
+Based on upstream BlockTuber v0.5.0.
+
+Basic functionality has been successfully tested on
+an Apple M1 Mac.
 
 ## Features
 
-- **Follow mouse**: the character turns its face in the direction you move the mouse and looks forward again when the mouse stops. When the cursor is visible (for example in menus), it looks toward the cursor.
-- **Auto**: moves without the mouse, looking around now and then. In Follow mouse mode, it switches to auto motion after the mouse stays still for 3 seconds, and goes back to following as soon as you move the mouse.
-- **Blinking**: in the "Blinking" section of the settings screen, paint the eyebrow and eye cells on the enlarged face, and the character blinks automatically. You can choose the interval and the closing style (eyebrows come down over the eyes / closing from top and bottom).
-- **Idle sway**: the arms sway gently. You can change the strength or turn it off.
-- **Swing an arm on click**: when you click the mouse, the character swings an arm (left click: big swing, right click: small swing). You can choose the right or left arm. It keeps swinging while you hold the button. Off by default; turn it on in the settings.
-- **Sleep mode**: in Follow mouse mode, if you don't move the mouse for a while (60 seconds by default), the character nods off. "Zzz" appears above its head, and its eyes close if blinking is set up. Move the mouse to wake it up.
-- Appearance: position, size, facing and angle, arm width (Classic / Slim), showing the second layer (hat / jacket) and making it 3D, shading, and more. Settings are saved automatically.
-- **Move with the keyboard** (keyboard version `blocktuber-keyboard.exe` only): walk with W / A / S / D (holding A or D turns the character slightly), jump with Space, crouch (Shift by default; you can change it to any key or a mouse side button). Walking while crouching is slow. Each can be turned on or off separately, and all are off by default.
-- The background is transparent, so you can place the character directly over your game screen.
-- **Language**: switch the screen between Japanese and English (🌐 at the top right of the settings screen). You can add other languages with a language file (see [Adding a language](#adding-a-language)).
+- Minecraft skin support
+- Mouse and trackpad tracking
+- Automatic idle animations
+- Automatic blinking
+- Gentle arm movement
+- Mouse click arm animations
+- Selectable left or right arm for click animations
+- Automatic cursor visibility detection
+- Sleep mode
+- Customizable avatar appearance
+- Automatic settings saving
+- Transparent background
+- OBS browser source integration
+- Native macOS application
+- Embedded settings window powered by WKWebView
+- Optional keyboard-controlled animations
+- Customizable crouch key
+- Mouse side button support for crouching
+- Japanese and English language support
+- Automatic language selection based on macOS preferences
+- Additional languages through external JSON files
 
-There is no mouth movement.
+Mouse click animations are disabled by default
+and can be enabled in the settings.
 
-| On stream | Settings screen |
+## Editions
+
+Two editions are available for macOS.
+
+| Feature | Standard | Keyboard |
+| --- | --- | --- |
+| Minecraft skin support | Yes | Yes |
+| Mouse and trackpad tracking | Yes | Yes |
+| Mouse click animations | Yes | Yes |
+| OBS integration | Yes | Yes |
+| Japanese and English | Yes | Yes |
+| Additional language files | Yes | Yes |
+| Keyboard tracking | No | Optional |
+| Walking animations | No | Yes |
+| Keyboard-controlled turning | No | Yes |
+| Jumping animations | No | Yes |
+| Crouching animations | No | Yes |
+| Customizable crouch key | No | Yes |
+| Mouse side button crouching | No | Yes |
+
+### Standard Edition
+
+The standard edition does not include keyboard tracking.
+
+Recommended for users who only need mouse-based
+avatar animations.
+
+If you are unsure which edition to use,
+choose the standard edition.
+
+### Keyboard Edition
+
+The keyboard edition supports optional keyboard-controlled
+avatar animations. Read [Before Using the Keyboard Edition](#before-using-the-keyboard-edition) before use.
+
+- W, A, S, D: Walking
+- A, D: Turning when enabled
+- Space: Jumping
+- Shift: Crouching (default)
+
+The crouch key can be changed in the settings.
+
+Click the change button next to the crouch key setting,
+then press the desired key or mouse side button
+(Back or Forward).
+
+Keyboard-controlled animations can be enabled or disabled
+individually in the settings.
+
+Both editions share the same settings and OBS source URL.
+
+Only one edition can run at a time.
+
+## Supported Platforms
+
+| Platform | Status |
 | --- | --- |
-| <img src="docs/images/stream.jpg" alt="A stream screen with the character over the left side of the game" width="420"> | <img src="docs/images/settings.png" alt="The settings screen with a preview and setting items" width="420"> |
+| Apple Silicon (ARM64) | Supported (experimental) |
+| Intel Mac | Not supported |
+| Windows | See the original project |
 
-The settings screen in the image is in Japanese. Choose English with 🌐 at the top right.
+Tested on an Apple M1 Mac.
 
-## Privacy and safety
+Compatibility with other Apple Silicon models and older
+macOS versions has not been fully verified.
 
-- The standard version (`blocktuber.exe`) reads **only the mouse movement, the cursor position while the cursor is visible, and how many times a mouse button was pressed and whether it is held down (only while "Swing an arm on click" is on)**. **It never reads the keyboard.**
-- The keyboard version (`blocktuber-keyboard.exe`) additionally reads **only whether the kinds of keys you turned on in the settings are pressed** (W / A / S / D, Space, and one crouch key you chose; if you chose a mouse side button, that button). All other keys are discarded right away, and nothing is recorded, saved, or sent. If all keyboard options are off, it does not read the keyboard at all.
-- Communication happens **only inside your PC** (`127.0.0.1`). It does not connect to the internet, and it does not accept connections from other websites.
-- **It has been tested only with Minecraft: Java Edition.** It may work with other games, but the behavior may differ.
+## Download
 
-### Before using the keyboard version
+Download the macOS version from GitHub Releases.
 
-The keyboard version (`blocktuber-keyboard.exe`) **reads key presses while you are using other apps**. It only reads whether certain keys are pressed, but technically this works the same way as malware that steals what you type (keyloggers). Because of this:
+https://github.com/sam-ple/blocktuber/releases
 
-- **Antivirus software may flag it as suspicious**, especially since it is an unsigned app made by an individual. The source code is public in this repository, so you can check what it does.
-- **Some games' anti-cheat systems may suspect cheating.** BlockTuber does not send input to games or read game data, but some anti-cheat systems dislike apps that read key presses. Do not use it in online games with strong anti-cheat.
-- **If you submit speedrun records, using an app that reads key presses may cause your submission to be rejected.** Check the rules of where you submit.
+| Edition | Download file |
+| --- | --- |
+| Standard | `BlockTuber-macos-arm64.zip` |
+| Keyboard | `BlockTuber-keyboard-macos-arm64.zip` |
 
-If you are worried or unsure, use the **standard version (`blocktuber.exe`)**, which never reads the keyboard.
+Development builds are also available through GitHub Actions.
 
-## Download and start
+https://github.com/sam-ple/blocktuber/actions
 
-1. From the [releases page](../../releases/latest), download **one** of the following and put it in any folder (no installation needed).
-   - **blocktuber.exe**: the standard version. It never reads the keyboard. **If unsure, choose this one.**
-   - **blocktuber-keyboard.exe**: the version you can move with the keyboard (walk, jump, crouch). Read "[Before using the keyboard version](#before-using-the-keyboard-version)" first.
-2. Double-click the exe to start it.
-   - If you see "**Windows protected your PC**", click "**More info**" → "**Run anyway**". This appears because the app is made by an individual and has no code signature (publisher certificate).
-3. A window opens with the settings screen. Load your skin image (64×64 PNG; the old 64×32 format and high-resolution 128×128 also work) with "Choose a PNG file", then adjust the appearance and position.
-4. **Closing this window quits BlockTuber.** Keep it open while streaming (minimizing is fine).
+A GitHub account is required to download Actions artifacts.
 
-## Setting up OBS
+## Getting Started
 
-1. **Start BlockTuber before OBS.**
-2. In OBS, click "+" under "Sources" → "**Browser**", give it a name, and click "OK".
-3. Set the following and click "OK".
-   - URL: `http://127.0.0.1:39391/view` (you can copy it with "Copy OBS URL" at the top right of the settings screen)
-   - Width: `1920`, Height: `1080` (match your stream resolution)
-4. When "● Connected to OBS" appears at the top of the settings screen, you're done. Changes in the settings screen are applied to OBS right away.
+1. Download your preferred edition from GitHub Releases.
+2. Extract the downloaded ZIP file.
+3. Move the extracted application to your Applications
+   folder if desired.
+4. Open `BlockTuber.app` or `BlockTuber-keyboard.app`.
+5. Allow Input Monitoring permission if required.
+6. Restart BlockTuber after granting permission.
+7. Load your Minecraft skin and customize your avatar.
+
+Keep BlockTuber running while streaming.
+
+Close the settings window to exit BlockTuber.
+
+No external browser is required for the settings interface.
+
+### Development Builds
+
+GitHub Actions artifacts contain an application ZIP,
+a standalone executable, and SHA-256 checksums.
+
+Extract the application ZIP before opening the application.
+
+### Terminal Mode
+
+Standalone executables are included in development
+builds for testing and troubleshooting.
+
+Standard edition:
+
+```sh
+chmod +x blocktuber
+./blocktuber
+```
+
+Keyboard edition:
+
+```sh
+chmod +x blocktuber-keyboard
+./blocktuber-keyboard
+```
+
+Press Ctrl+C in Terminal to stop BlockTuber.
+
+## OBS Setup
+
+1. Start BlockTuber.
+2. Open OBS Studio.
+3. Add a Browser source.
+4. Enter the following URL:
+
+```text
+http://127.0.0.1:39391/view
+```
+
+5. Set the width and height to match your stream resolution.
+6. Adjust the avatar using the BlockTuber settings window.
+
+The same OBS source URL is used by both editions.
+
+## Language Settings
+
+Use the globe icon (🌐) at the top right of the settings
+window to change the display language.
+
+The following options are available by default:
+
+- Auto
+- 日本語 (Japanese)
+- English
+
+Auto selects the language based on your macOS language
+preferences, with English as the fallback when a matching
+language is unavailable.
+
+The selected language is saved automatically.
+
+### Adding a Language
+
+Additional languages can be added using external JSON files.
+
+1. Download [helper/lang/en.json](helper/lang/en.json)
+   as a translation template.
+2. Save the file using a language code as its name,
+   such as `fr.json` or `pt-BR.json`.
+3. Translate the text values.
+   - `_name` specifies the language name displayed
+     in the language selection menu.
+   - Preserve translation placeholders such as `{n}`
+     and `{url}`.
+   - Preserve JSON escape sequences such as `\n`.
+4. Place the JSON file in the following directory:
+
+```text
+~/Library/Application Support/BlockTuber/lang/
+```
+
+5. Create the directory if it does not exist.
+6. Restart BlockTuber.
+7. Select the new language using the globe icon.
+
+A custom language file can also override existing
+Japanese or English translations.
+
+Language files are treated as text, not executable code.
+
+macOS-specific native startup dialogs currently support
+Japanese and English.
+
+## Before Using the Keyboard Edition
+
+The keyboard edition can read the state of selected
+keys while other applications are active.
+
+Although BlockTuber does not record typed text,
+this type of input monitoring may raise concerns:
+
+- Security software may flag keyboard monitoring
+  as suspicious.
+- Some games may consider external input monitoring
+  incompatible with their anti-cheat policies.
+- Speedrun submissions may be rejected under rules
+  that restrict external keyboard monitoring tools.
+
+BlockTuber does not send keyboard input to games
+or modify game data.
+
+Check the relevant game or speedrunning rules
+before using the keyboard edition.
+
+If you are concerned about keyboard monitoring,
+use the standard edition.
+
+## macOS Security
+
+The macOS applications use ad-hoc code signing
+and are not notarized by Apple.
+
+macOS may display a security warning when opening
+the application for the first time.
+
+If macOS blocks the application, verify that the file
+was obtained from a trusted release before allowing it
+to run through System Settings.
+
+### Input Monitoring
+
+BlockTuber requires Input Monitoring permission
+to track mouse and trackpad input.
+
+The keyboard edition also uses this permission
+for optional keyboard tracking.
+
+1. Open System Settings.
+2. Go to Privacy & Security.
+3. Select Input Monitoring.
+4. Enable permission for the BlockTuber edition
+   you are using.
+5. Restart BlockTuber.
+
+The standard and keyboard editions have separate
+application identifiers and may require separate permissions.
+
+When launching the standalone executable from Terminal,
+permission for Terminal may also be required.
+
+After updating BlockTuber, macOS may require the application
+to be registered again in Input Monitoring.
+
+If necessary, remove the previous BlockTuber entry,
+add the new application, and restart BlockTuber.
 
 ## Troubleshooting
 
-| Problem | What to try |
+| Problem | Solution |
 | --- | --- |
-| The character doesn't appear in OBS | After starting BlockTuber, right-click the OBS browser source → "**Refresh**" (this happens if OBS was started first). Also check that the URL is `http://127.0.0.1:39391/view`. |
-| "Could not open the communication port" appears | Check in Task Manager that BlockTuber isn't already running. Another app may also be using the same port (39391). |
-| "BlockTuber is already running" appears | Only one BlockTuber can run at a time. Use the window in the taskbar. |
-| The window is blank / nothing is shown | Create a shortcut, open "Properties" → "Target", add a space and `--browser` at the end, and start it from the shortcut. It then uses a small window plus your usual browser for the settings screen. |
-| The character doesn't move when I move the mouse | Check that "Mode" in the settings screen is "Follow mouse". |
-| "Smart App Control blocked an app that may be unsafe" appears and there is no "Run" option | Windows 11 "Smart App Control" is on. BlockTuber currently has no code signature, so it cannot start on a PC with this feature on. Turning Smart App Control off lets it start, but we don't recommend it: it weakens your PC's protection, and on some Windows versions it cannot be turned back on later. You can check the status in "Windows Security" → "App & browser control" → "Smart App Control settings". |
-| Antivirus software stops it | Because it is an unsigned app made by an individual, it may be detected by mistake. If you are worried, please don't use it. |
+| BlockTuber does not open | Check macOS Security and Input Monitoring permissions. |
+| Avatar does not respond to mouse movement | Check Input Monitoring permission and the selected animation mode. |
+| Mouse clicks do not animate the avatar | Enable mouse click animations in the settings. |
+| Keyboard settings are unavailable | Make sure you are using the keyboard edition. |
+| Keyboard animations do not work | Check Input Monitoring permission and enable the desired keyboard animation settings. |
+| Custom crouch key does not work | Try another supported key or mouse button. |
+| Additional language is unavailable | Check the JSON file name, format, and language directory, then restart BlockTuber. |
+| BlockTuber stops opening after an update | Remove and re-register BlockTuber in Input Monitoring. |
+| OBS does not display the avatar | Start BlockTuber and refresh the OBS Browser source. Check the source URL. |
+| Server cannot start | Check whether BlockTuber is already running or port 39391 is in use. |
 
-On a PC without WebView2 (a display component included with Windows), BlockTuber automatically uses "a small window plus your usual browser".
+## Privacy
 
-## Adding a language
+The macOS input implementation monitors mouse movement
+and mouse button events for avatar animations.
 
-Use 🌐 at the top right of the settings screen to switch the screen language (日本語 / English). "Auto" follows the Windows language (English if that language is not available).
-You can add other languages by placing a language file (JSON).
+The standard edition does not include keyboard tracking.
 
-1. Download [helper/lang/en.json](helper/lang/en.json) (English) and save it with a language code as the file name (for example `fr.json` for French, `pt-BR.json` for Brazilian Portuguese).
-2. Translate the text.
-   - `"_name"` is the name shown in the 🌐 list (for example `"Français"`).
-   - Keep the parts in `{ }`, such as `{n}` and `{url}`, as they are. Numbers and other values go there.
-   - `\n` is a line break.
-3. Put the file in the `%AppData%\BlockTuber\lang` folder (create it if it doesn't exist) and restart BlockTuber. The language appears in the 🌐 list.
+The keyboard edition reads the current state of selected
+keys when keyboard-controlled animations are enabled.
 
-- Text you haven't translated is shown in English.
-- A file with the same name as `ja.json` or `en.json` overrides only the text you write in it.
-- The content of a language file is only shown as text; it never runs as a program.
-- If you'd like your translation included in BlockTuber, send it via GitHub Issues or email.
+Keyboard tracking is limited to the enabled animation
+groups:
 
-## Uninstall
+- W, A, S, D for walking and turning
+- Space for jumping
+- The selected crouch key
 
-Nothing is installed, so deleting these two removes it completely.
+If a mouse side button is selected for crouching,
+the selected mouse button is checked instead.
 
-1. `blocktuber.exe` (or `blocktuber-keyboard.exe`)
-2. The settings folder `%AppData%\BlockTuber` (type `%AppData%` in the File Explorer address bar, open it, and delete the `BlockTuber` folder inside)
+When all keyboard-controlled animations are disabled,
+keyboard input is not read.
 
-## Author / contact
+Selecting only a mouse side button for crouching
+does not require keyboard tracking.
 
-- Author: shin_rikeigakari
-- Contact: rikeigakari.shigoto@gmail.com
+The keyboard tracking implementation does not record
+typed text or maintain a keystroke history.
 
-Please send bug reports and requests by email or GitHub Issues. Replies may be in Japanese.
+The avatar and settings interface use a local server
+on 127.0.0.1.
+
+## Known Limitations
+
+- Apple Silicon Macs only.
+- Intel Macs are not currently supported.
+- Applications are not notarized by Apple.
+- Input Monitoring permission may need to be granted
+  again after an update.
+- Both editions use the same local server port and
+  cannot run simultaneously.
+- Automatic cursor visibility detection relies on
+  a deprecated macOS API and may not work reliably
+  on all macOS versions.
+- Some custom keys may behave differently depending
+  on the keyboard layout.
+- Mouse side button compatibility may vary depending
+  on the mouse and its configuration.
+- macOS-specific native startup dialogs currently
+  support Japanese and English.
+- Compatibility with all macOS versions and Apple Silicon
+  models has not been fully verified.
+
+## Development
+
+This project aims to maintain compatibility with the
+original BlockTuber project.
+
+The `main` branch is intended to track the upstream
+repository.
+
+macOS-specific development takes place in the `macos`
+branch.
+
+New upstream features are evaluated for macOS compatibility.
+
+### Versioning
+
+Starting with v0.5.0-macos, macOS releases follow
+the corresponding upstream BlockTuber version.
+
+The `-macos` suffix identifies the unofficial macOS port.
+
+| macOS release | Upstream version |
+| --- | --- |
+| v0.1.0-macos | v0.4.2 |
+| v0.5.0-macos | v0.5.0 |
+
+The initial macOS release used independent version
+numbering.
+
+Matching upstream version numbers does not imply
+identical platform compatibility or stability.
+
+## Roadmap
+
+- [x] Initial macOS port
+- [x] Apple Silicon build
+- [x] M1 Mac testing
+- [x] Mouse and trackpad tracking
+- [x] Minecraft gameplay testing
+- [x] OBS integration
+- [x] Automatic permission checking
+- [x] Upstream mouse click animation support
+- [x] Native macOS application
+- [x] Embedded settings window
+- [x] Application termination and settings saving
+- [x] Native startup warning dialog implementation
+- [x] Automatic cursor visibility detection implementation
+- [x] Mouse button release recovery implementation
+- [x] Optional keyboard tracking
+- [x] Separate standard and keyboard editions
+- [x] License files included in application bundles
+- [x] GitHub Releases distribution
+- [x] Upstream v0.5.0 integration
+- [x] Japanese and English language support
+- [x] Automatic macOS language selection
+- [x] External language file support
+- [x] Customizable crouch key
+- [x] Mouse side button support for crouching
+- [ ] Continued upstream feature compatibility
+- [ ] Additional macOS compatibility testing
+- [ ] Final stable release testing
+- [ ] Code signing and notarization evaluation
+
+## Credits
+
+Original BlockTuber developer: shin_rikeigakari
+
+Original repository:
+https://github.com/rikeigakaridev-crypto/blocktuber
+
+macOS port maintained by sam-ple.
+
+This is an independent, unofficial fork of BlockTuber.
 
 ## License
 
-[MIT License](LICENSE).
-The licenses of the external libraries included in the exe (go-webview2, go-winloader, Microsoft WebView2 SDK, Go) are in [helper/licenses.txt](helper/licenses.txt). You can also see them from "License" at the bottom of the settings screen.
+This project is licensed under the MIT License.
 
-Minecraft is a trademark of Mojang Synergies AB.
+See [LICENSE](LICENSE) for details.
 
-## Code signing policy
+Third-party license information is available in
+[helper/licenses.txt](helper/licenses.txt).
 
-The exe currently has no code signature (publisher certificate).
-How the exe is built, who is responsible, and the privacy policy are in [Code signing policy](docs/CODE_SIGNING_POLICY.md).
+Both license files are included in the Resources directory
+of the distributed macOS application bundles.
 
-## For developers
+## Disclaimer
 
-See [docs/DEVELOP.md](docs/DEVELOP.md) for how to build.
+NOT AN OFFICIAL MINECRAFT PRODUCT.
+NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+
+Minecraft is a trademark of Microsoft.
