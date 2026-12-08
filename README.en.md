@@ -135,6 +135,25 @@ https://github.com/sam-ple/blocktuber/actions
 
 A GitHub account is required to download Actions artifacts.
 
+### Verifying downloads (optional)
+
+Starting with v0.5.0-macos.1, distribution ZIPs are provided with SHA256 checksums and GitHub Actions build attestations. Verification is optional for normal use.
+
+Place both distribution ZIPs and `SHA256SUMS.txt` in the same folder, navigate to that folder in Terminal, and run:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+If GitHub CLI is installed, verify the build attestation using the command for the edition you downloaded:
+
+```sh
+gh attestation verify BlockTuber-macos-arm64.zip -R sam-ple/blocktuber
+gh attestation verify BlockTuber-keyboard-macos-arm64.zip -R sam-ple/blocktuber
+```
+
+Checksums verify file integrity, and build attestations link the archives to their GitHub Actions build. Neither replaces Apple notarization or guarantees software safety. See the [code signing policy](docs/CODE_SIGNING_POLICY.md) for details.
+
 ## Getting Started
 
 1. Download your preferred edition from GitHub Releases.
@@ -403,6 +422,8 @@ branch.
 
 New upstream features are evaluated for macOS compatibility.
 
+See also the [development and build guide](docs/DEVELOP.md).
+
 ### Versioning
 
 Starting with v0.5.0-macos, macOS releases follow
@@ -414,6 +435,9 @@ The `-macos` suffix identifies the unofficial macOS port.
 | --- | --- |
 | v0.1.0-macos | v0.4.2 |
 | v0.5.0-macos | v0.5.0 |
+| v0.5.0-macos.1 | v0.5.0 |
+
+Suffixes such as `-macos.1` identify macOS-specific revisions of the same upstream version.
 
 The initial macOS release used independent version
 numbering.
@@ -447,6 +471,8 @@ identical platform compatibility or stability.
 - [x] External language file support
 - [x] Customizable crouch key
 - [x] Mouse side button support for crouching
+- [x] SHA256 checksums for distribution ZIPs
+- [x] GitHub Actions build attestations
 - [ ] Continued upstream feature compatibility
 - [ ] Additional macOS compatibility testing
 - [ ] Final stable release testing

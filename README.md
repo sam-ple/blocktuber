@@ -108,6 +108,25 @@ Apple M1搭載Macで動作確認しています。他のApple Siliconモデル�
 
 開発版は[GitHub Actions](https://github.com/sam-ple/blocktuber/actions)からも取得できます。Actionsの成果物のダウンロードにはGitHubアカウントが必要です。
 
+### 配布ファイルの検証（任意）
+
+v0.5.0-macos.1以降の配布ZIPには、SHA256チェックサムとGitHub Actionsのビルド証明を提供します。通常の利用に検証操作は必須ではありません。
+
+両方の配布ZIPと `SHA256SUMS.txt` を同じフォルダに置き、ターミナルでそのフォルダに移動して実行します。
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+GitHub CLIを導入済みの場合は、ダウンロードしたエディションに対応するコマンドでビルド証明も検証できます。
+
+```sh
+gh attestation verify BlockTuber-macos-arm64.zip -R sam-ple/blocktuber
+gh attestation verify BlockTuber-keyboard-macos-arm64.zip -R sam-ple/blocktuber
+```
+
+チェックサムはファイルの整合性を、ビルド証明はGitHub Actionsでのビルド元を確認するためのものです。Appleの公証やソフトウェアの安全性を保証するものではありません。詳細は[署名・配布方針](docs/CODE_SIGNING_POLICY.md)を参照してください。
+
 ## 使い方
 
 1. GitHub Releasesから使用するエディションをダウンロードします。
@@ -289,6 +308,8 @@ macOS版はアバターのモーションのためにマウスの移動とボタ
 
 `main` ブランチは本家への追従用、`macos` ブランチはmacOS固有の開発用です。本家の新機能はmacOSでの互換性を確認しながら取り込みます。
 
+[開発・ビルド手順](docs/DEVELOP.md)も参照してください。
+
 ### バージョン管理
 
 v0.5.0-macosから本家のバージョン番号に合わせています。`-macos` は非公式macOS移植版を示します。
@@ -297,6 +318,9 @@ v0.5.0-macosから本家のバージョン番号に合わせています。`-mac
 | --- | --- |
 | v0.1.0-macos | v0.4.2 |
 | v0.5.0-macos | v0.5.0 |
+| v0.5.0-macos.1 | v0.5.0 |
+
+`-macos.1` などの末尾番号は、同じ本家バージョンに対するmacOS固有の修正を示します。
 
 初回公開版は独自のバージョン番号を使用していました。本家と番号が一致していても、プラットフォームの互換性や安定性が同一であることを保証するものではありません。
 
@@ -326,6 +350,8 @@ v0.5.0-macosから本家のバージョン番号に合わせています。`-mac
 - [x] 外部言語ファイル対応
 - [x] しゃがむキーの変更
 - [x] サイドボタンによるしゃがみ
+- [x] 配布ZIPのSHA256チェックサム生成
+- [x] GitHub Actionsのビルド証明生成
 - [ ] 本家の新機能への継続対応
 - [ ] macOS互換性の追加テスト
 - [ ] 安定版公開に向けた最終テスト
