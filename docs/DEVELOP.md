@@ -44,7 +44,37 @@ cd helper
 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=v0.0.0" -o ../dist/blocktuber.exe .
 ```
 
-Linux / Mac では `go run .` で模擬入力のテスト版が起動します（ブラウザで `http://127.0.0.1:39391/` を開く）。
+Linux など（Windows および cgo 有効の macOS を除く）では `go run .` で模擬入力のテスト版が起動します（ブラウザで `http://127.0.0.1:39391/` を開く）。
+
+## macOS 版（非公式移植）
+
+本家の共通コードを維持し、OS 固有の処理を macOS 向けに置き換えています。対象は Apple Silicon（arm64）です。
+
+| パス | 内容 |
+| --- | --- |
+| `helper/main_darwin.go` | 起動処理、マウス入力、入力監視の権限 |
+| `helper/webview_darwin.go` / `helper/webview_darwin.m` | Cocoa / WKWebView の設定ウィンドウ |
+| `helper/keys_darwin.go` | キーボード連動版の入力処理 |
+| `helper/clicks_darwin.go` | クリック処理の橋渡し |
+| `helper/i18n_darwin.go` | macOS の言語取得と起動時のメッセージ |
+| `helper/macos/Info.plist` | アプリバンドルの設定 |
+| `.github/workflows/build-macos.yml` | macOS のビルド・署名・配布用 ZIP の生成 |
+
+設定は `~/Library/Application Support/BlockTuber/` に保存します。通常版とキーボード連動版は同じ設定とポートを使用するため、同時に起動しないでください。
+
+### macOS のビルドとリリース
+
+1. GitHub Actions の `build-macos` を選び、`macos` ブランチで手動実行します。
+2. 配布用ビルドでは Release version に `v0.5.0-macos.1` などを指定します。空欄の場合は `dev-<短いコミットID>` がアプリ内のバージョンになります。Finder のバンドルバージョンは Info.plist で別途管理します。
+3. `blocktuber-release-macos-arm64` をダウンロードして展開します。
+4. 通常版・キーボード連動版を実機で確認します。
+5. 配布時はビルド対象コミットに macOS 用タグを付け、GitHub Releases に次の3ファイルを手動で登録します。
+
+- `BlockTuber-macos-arm64.zip`
+- `BlockTuber-keyboard-macos-arm64.zip`
+- `SHA256SUMS.txt`
+
+ワークフローは両版の go vet、ビルド、アドホック署名と検証、ZIP のチェックサム生成・検証、アーティファクト証明の生成を行います。配布 ZIP は再圧縮せずそのまま使用します。macOS 用タグは Windows の自動リリース対象から除外しています。
 
 ## アイコン
 
@@ -67,7 +97,7 @@ SKIN=skins/full_overlay_holes.png PW_CHANNEL=msedge node overlap-check.mjs      
 SKIN=skins/full_overlay_128_fine.png PW_CHANNEL=msedge node overlap-check.mjs   # 128×128（穴あり）
 ```
 
-## リリース
+## リリース（Windows）
 
 `v0.1.0` のようなタグを push すると、GitHub Actions（`.github/workflows/build.yml`）が exe をビルドしてリリースを作ります。
 
