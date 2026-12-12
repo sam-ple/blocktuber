@@ -461,7 +461,7 @@ class SkinRig {
   // 頭の位置（画面座標）
   headPoint() {
     const r = this.host.getBoundingClientRect(), c = this.cfg;
-    return { x: r.left + r.width * c.x / 100, y: r.top + r.height * (c.y / 100 - 28 / 32 * c.size / 100), w: r.width, h: r.height };
+    return { x: r.left + r.width * c.x / 100, y: r.top + r.height * (c.y / 100 - 19 / 24 * c.size / 100), w: r.width, h: r.height };
   }
 
   pose(p) { this.p = p; this.draw(); }
@@ -489,11 +489,11 @@ class SkinRig {
 
     // カメラ：キャラの中心が (x%, 足元y% − 半身) に来るよう、視線は平行のまま投影をずらす
     const size = c.size / 100, fov = 18 * Math.PI / 180, f = 1 / Math.tan(fov / 2);
-    const D = 16 * f / size;
+    const D = 12 * f / size;
     const P = M4.persp(fov, W / H, Math.max(1, D - 48), D + 48);   // 奥行きの範囲を狭くして精度を上げる
     const ox = c.x / 50 - 1, oy = 1 - 2 * (c.y / 100 - size / 2);
     for (let col = 0; col < 4; col++) { P[col * 4] += ox * P[col * 4 + 3]; P[col * 4 + 1] += oy * P[col * 4 + 3]; }
-    const PV = M4.mul(P, M4.t(0, -16, -D));
+    const PV = M4.mul(P, M4.t(0, -12, -D));
 
     const aw = c.arm === "slim" ? 3 : 4;
     // 体全体の上下（ふわふわ・起きたときの跳ね）は、キャラの上方向へ動かす
@@ -502,20 +502,20 @@ class SkinRig {
     // しゃがむ（p.crouch：0〜1）：マイクラのスニークのように、上半身を首の付け根を中心に前へ倒す。
     // 胴体の下端が足の上に来るように上半身を下げ、足は後ろへずらす
     const lean = 28 * (p.crouch || 0), lr = lean * Math.PI / 180;
-    const drop = 12 * (1 - Math.cos(lr)), legBack = -12 * Math.sin(lr) * 0.7;
+    const drop = 8 * (1 - Math.cos(lr)), legBack = -8 * Math.sin(lr) * 0.7;
     // 呼吸：腰の位置は固定したまま、胴体を腰から上へわずかに伸ばす（上半身と下半身の間にすき間ができないように）
-    const upper = M4.chain(root, M4.t(0, 12 - drop, 0), M4.ry(p.bodyYaw), M4.t(0, 12, 0), M4.rx(lean), M4.t(0, -12, 0));
-    const chest = 12 * p.lift;
+    const upper = M4.chain(root, M4.t(0, 6 - drop, 0), M4.ry(p.bodyYaw), M4.t(0, 8, 0), M4.rx(lean), M4.t(0, -8, 0));
+    const chest = 8 * p.lift;
     // 接する面が同じ平面に重なってちらつかないよう、各パーツをごくわずかに離す
     const g = 0.02;
     // 腕と足は揺れると胴体の前後の面と重なるので、前後の厚みをわずかに薄くして常に胴体が手前に来るようにする
     // さらに前へ 0.005 ずらす。2層目を立体にしたとき、腕の内側と胴体の横のブロックは同じ場所に入り込む。
     // 前後の厚みを縮めるだけだと、真ん中（前後 0）の高さの壁が胴体の壁と同じ平面に残り、2層目に穴があるスキンでちらつくため。
     // 縮める割合は 0.98 にして、128×128（半ピクセルごとの壁）でも、どの壁とも 0.005 以上離れるようにする
-    const armDepth = M4.chain(M4.t(0, 0, 0.005), M4.s(1, 1, 0.98));
+    const armDepth = M4.chain(M4.t(0, 0, 0.005), M4.s(1, 8 / 12, 0.98));
     // 足は腕よりさらにわずかに薄くする（0.97）。腕と足の前後の面が同じ平面に並ぶと、腕の下端と足の上端の角で重なり、
     // また体が少しだけ（1° 未満）回ったとき、腰の外側の角で足と胴体の前後の面が触れてちらつくため
-    const legDepth = M4.s(1, 1, 0.97);
+    const legDepth = M4.s(1, 6 / 12, 0.97);
     // 腕の前後の揺れがほんの少し（1° 未満）だと、前後の面が胴体の面とほぼ平行のまま交差してちらつく。
     // 1° 未満はちょうど 0° にして、面どうしのすき間を保つ
     const sw = a => (Math.abs(a || 0) < 1 ? 0 : a);
@@ -526,13 +526,13 @@ class SkinRig {
     const hy = tilted && Math.abs(p.yaw - p.bodyYaw) < 1 ? 0 : p.yaw - p.bodyYaw;
     const mats = {
       // 足は股の付け根を中心に前後に振る（+ で前）
-      legR: M4.chain(root, M4.t(-2 - g / 4, 12 - g, legBack), M4.rx(-sw(p.legR)), M4.t(0, -6, 0), legDepth),
-      legL: M4.chain(root, M4.t(2 + g / 4, 12 - g, legBack), M4.rx(-sw(p.legL)), M4.t(0, -6, 0), legDepth),
-      body: M4.chain(upper, M4.s(0.995, 1 + p.lift, 1), M4.t(0, 6, 0)),   // 頭と同じ幅なので、側面が重ならないようわずかに細く
+      legR: M4.chain(root, M4.t(-2 - g / 4, 6 - g, legBack), M4.rx(-sw(p.legR)), M4.t(0, -3, 0), legDepth),
+      legL: M4.chain(root, M4.t(2 + g / 4, 6 - g, legBack), M4.rx(-sw(p.legL)), M4.t(0, -3, 0), legDepth),
+      body: M4.chain(upper, M4.s(0.995, (8 / 12) * (1 + p.lift), 1), M4.t(0, 6, 0)),   // 頭と同じ幅なので、側面が重ならないようわずかに細く
       // 腕は肩を中心に、横へ開く（armZ：+ で外へ）と前後に揺れる（armSw：+ で前）
-      armR: M4.chain(upper, M4.t(-(4 + aw / 2 + g), 10 + chest, 0), M4.rz(-(p.arm + (p.armZR || 0))), M4.rx(-sw(p.armSwR)), M4.t(0, -4, 0), armDepth),
-      armL: M4.chain(upper, M4.t(4 + aw / 2 + g, 10 + chest, 0), M4.rz(p.arm + (p.armZL || 0)), M4.rx(-sw(p.armSwL)), M4.t(0, -4, 0), armDepth),
-      head: M4.chain(upper, M4.t(0, 12 + chest + g, 0), M4.ry(hy), M4.rx(-hp), M4.rz(-p.roll), M4.t(0, 4, 0.01), M4.s(1.01, 1, 1)),
+      armR: M4.chain(upper, M4.t(-(4 + aw / 2 + g), (10 * 8 / 12) + chest, 0), M4.rz(-(p.arm + (p.armZR || 0))), M4.rx(-sw(p.armSwR)), M4.t(0, -4 * 8 / 12, 0), armDepth),
+      armL: M4.chain(upper, M4.t(4 + aw / 2 + g, (10 * 8 / 12) + chest, 0), M4.rz(p.arm + (p.armZL || 0)), M4.rx(-sw(p.armSwL)), M4.t(0, -4 * 8 / 12, 0), armDepth),
+      head: M4.chain(upper, M4.t(0, 8 + chest + g, 0), M4.ry(hy), M4.rx(-hp), M4.rz(-p.roll), M4.t(0, 5, 0.01), M4.s(1.01 * 1.25, 1.25, 1.25)),
       // 頭は横幅を 1% 広げ、胴体の側面とのすき間を 0.06 にする（首の横でちらつかないように）。
       // さらに前へ 0.01 ずらす：首をかしげると、2層目を立体にしたときの頭の横のブロックが胴体の横のブロックに入り込み、
       // 前後を向いた壁（どちらも 0.5 ごとの同じ位置）が同じ平面に並んでちらつくため。0.01 なら腕（0.98 倍＋0.005）の壁とも 0.005 以上離れる
@@ -855,7 +855,7 @@ class Motion {
     z.style.opacity = on ? "1" : "0";
     if (!on) return;
     const r = this.rig.host.getBoundingClientRect(), c = this.rig.cfg;
-    const u = r.height * c.size / 100 / 32;   // スキンの 1 ピクセルの大きさ（画面上）
+    const u = r.height * c.size / 100 / 24;   // スキンの 1 ピクセルの大きさ（画面上）
     z.style.fontSize = Math.max(10, u * 5) + "px";
     z.style.left = (r.width * c.x / 100 + u * 5) + "px";   // 頭の右上あたりから浮かび上がる
     z.style.top = (r.height * c.y / 100 - u * 29) + "px";
