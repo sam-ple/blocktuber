@@ -26,6 +26,11 @@
   "pos.size": "大きさ",
 
   "card.look": "見た目",
+  "look.bodyType": "体型",
+  "look.bodyNormal": "通常",
+  "look.bodyMini24": "2.4頭身",
+  "look.bodyMini22": "2.2頭身",
+  "look.bodyMini20": "2頭身",
   "look.facing": "向き",
   "look.left": "左向き",
   "look.right": "右向き",

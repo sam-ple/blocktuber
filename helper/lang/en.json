@@ -26,6 +26,11 @@
   "pos.size": "Size",
 
   "card.look": "Appearance",
+  "look.bodyType": "Body type",
+  "look.bodyNormal": "Normal",
+  "look.bodyMini24": "2.4 heads",
+  "look.bodyMini22": "2.2 heads",
+  "look.bodyMini20": "2 heads",
   "look.facing": "Facing",
   "look.left": "Left",
   "look.right": "Right",
